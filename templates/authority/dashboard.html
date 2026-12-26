@@ -4,6 +4,9 @@
 {% block content %}
 
 <style>
+
+/* MAIN DASHBOARD */
+
 .dashboard {
     max-width: 1200px;
     margin: 30px auto;
@@ -58,6 +61,8 @@
     transform: translateY(-2px);
 }
 
+/* EXISTING STATISTICS */
+
 .stats {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -83,6 +88,124 @@
     color: #e76f00;
     margin-bottom: 0;
 }
+
+/* OWNER ANALYTICS */
+
+.analytics-section {
+    margin: 35px 0;
+}
+
+.analytics-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.analytics-header h2 {
+    margin-bottom: 5px;
+}
+
+.analytics-header p {
+    color: #777;
+}
+
+.export-btn {
+    background: #198754;
+}
+
+.export-btn:hover {
+    background: #146c43;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 18px;
+    margin: 20px 0;
+}
+
+.analytics-stat {
+    background: white;
+    padding: 23px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px #0002;
+    border-left: 4px solid #0d6efd;
+}
+
+.analytics-stat h4 {
+    color: #555;
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.analytics-stat p {
+    font-size: 27px;
+    font-weight: bold;
+    color: #198754;
+    margin: 0;
+}
+
+.analytics-card {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px #0002;
+    margin: 20px 0;
+}
+
+.analytics-card h3 {
+    margin-bottom: 8px;
+}
+
+.refresh-info {
+    color: #777;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.analytics-empty {
+    text-align: center;
+    padding: 25px;
+    color: #777;
+}
+
+.product-row {
+    margin: 22px 0;
+}
+
+.product-details {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 9px;
+    font-weight: 600;
+}
+
+.product-details span:last-child {
+    color: #198754;
+}
+
+.product-bar {
+    height: 13px;
+    background: #e9ecef;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.product-fill {
+    height: 100%;
+    background: #0d6efd;
+    border-radius: 10px;
+    transition: width 0.4s ease;
+}
+
+/* ORDER CARDS */
 
 .order-card {
     background: white;
@@ -128,6 +251,8 @@
     letter-spacing: 2px;
 }
 
+/* STATUS */
+
 .status {
     padding: 6px 12px;
     border-radius: 20px;
@@ -169,7 +294,10 @@
     border-radius: 10px;
 }
 
+/* MOBILE */
+
 @media (max-width: 600px) {
+
     .dashboard {
         padding: 10px;
     }
@@ -196,8 +324,19 @@
     .pickup-code {
         font-size: 17px;
     }
+
+    .analytics-card {
+        padding: 15px;
+    }
+
+    .product-details {
+        font-size: 13px;
+    }
+
 }
+
 </style>
+
 
 <div class="dashboard">
 
@@ -206,62 +345,178 @@
     <div class="dashboard-header">
 
         <div>
+
             <h1>Authority Dashboard</h1>
 
             <p>
                 Welcome, {{ session.get('username') }}
             </p>
+
         </div>
 
         <div class="dashboard-actions">
 
             {% if session.get('role') == 'owner' %}
 
-                <a
-                    href="{{ url_for('add_salesman') }}"
-                    class="dashboard-btn add-salesman-btn"
-                >
+                <a href="{{ url_for('add_salesman') }}"
+                   class="dashboard-btn add-salesman-btn">
+
                     + Add New Salesman
+
                 </a>
 
             {% endif %}
 
-            <a
-                href="{{ url_for('collect_order') }}"
-                class="dashboard-btn collect-btn"
-            >
+            <a href="{{ url_for('collect_order') }}"
+               class="dashboard-btn collect-btn">
+
                 Collect Customer Order
+
             </a>
 
         </div>
 
     </div>
 
-    <!-- STATISTICS -->
+
+    <!-- EXISTING STATISTICS -->
 
     <div class="stats">
 
         <div class="stat-card">
+
             <h3>Total Orders</h3>
+
             <p>{{ orders|length }}</p>
+
         </div>
 
         <div class="stat-card">
+
             <h3>Total Sales</h3>
-            <p>₹{{ "%.2f"|format(total_sales) }}</p>
+
+            <p>
+                ₹{{ "%.2f"|format(total_sales) }}
+            </p>
+
         </div>
 
         <div class="stat-card">
+
             <h3>Items Sold</h3>
+
             <p>{{ total_items_sold }}</p>
+
         </div>
 
         <div class="stat-card">
+
             <h3>Pending Payments</h3>
+
             <p>{{ pending_orders }}</p>
+
         </div>
 
     </div>
+
+
+    <!-- OWNER BUSINESS ANALYTICS -->
+
+    {% if session.get('role') == 'owner' %}
+
+    <div class="analytics-section">
+
+        <div class="analytics-header">
+
+            <div>
+
+                <h2>Business Analytics Dashboard</h2>
+
+                <p>
+                    Monitor your canteen's live business performance.
+                </p>
+
+            </div>
+
+            <a href="{{ url_for('export_analytics') }}"
+               class="dashboard-btn export-btn">
+
+                Download Excel Report
+
+            </a>
+
+        </div>
+
+
+        <!-- LIVE BUSINESS KPI -->
+
+        <div class="analytics-grid">
+
+            <div class="analytics-stat">
+
+                <h4>Today's Revenue</h4>
+
+                <p id="liveRevenue">₹0.00</p>
+
+            </div>
+
+            <div class="analytics-stat">
+
+                <h4>Today's Orders</h4>
+
+                <p id="liveOrders">0</p>
+
+            </div>
+
+            <div class="analytics-stat">
+
+                <h4>Pending Payments</h4>
+
+                <p id="livePending">0</p>
+
+            </div>
+
+        </div>
+
+
+        <!-- TOP SELLING PRODUCTS -->
+
+        <div class="analytics-card">
+
+            <h3>Top 5 Best-Selling Products</h3>
+
+            <p class="refresh-info">
+
+                Food items ranked according to quantity sold today
+                in successfully paid orders.
+
+            </p>
+
+            <div id="topProducts">
+
+                <p class="analytics-empty">
+
+                    Loading product analytics...
+
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- LAST UPDATED -->
+
+        <p class="refresh-info" id="analyticsUpdated">
+
+            Waiting for analytics...
+
+        </p>
+
+    </div>
+
+    {% endif %}
+
 
     <!-- CUSTOMER ORDERS -->
 
@@ -284,32 +539,53 @@
                         confirmed
                     {% endif %}
                 ">
+
                     {{ order.order_status|upper }}
+
                 </span>
 
             </div>
+
 
             <!-- CUSTOMER DETAILS -->
 
             <h4>Customer Details</h4>
 
-            <p><strong>Customer:</strong> {{ order.user.username }}</p>
-
-            <p><strong>Email:</strong> {{ order.user.email }}</p>
-
-            <p><strong>Registered Phone:</strong> {{ order.user.phone_number }}</p>
+            <p>
+                <strong>Customer:</strong>
+                {{ order.user.username }}
+            </p>
 
             <p>
+                <strong>Email:</strong>
+                {{ order.user.email }}
+            </p>
+
+            <p>
+                <strong>Registered Phone:</strong>
+                {{ order.user.phone_number }}
+            </p>
+
+            <p>
+
                 <strong>Order Mobile Number:</strong>
+
                 {{ order.phone_number or order.user.phone_number }}
+
             </p>
 
             <p>
+
                 <strong>Order Date:</strong>
+
                 {% if order.created_at %}
+
                     {{ order.created_at.strftime("%d-%m-%Y %I:%M %p") }}
+
                 {% endif %}
+
             </p>
+
 
             <!-- PICKUP CODE -->
 
@@ -318,46 +594,79 @@
             {% if order.pickup_code %}
 
                 <div class="pickup-code">
+
                     {{ order.pickup_code }}
+
                 </div>
 
             {% else %}
 
-                <p>Pickup code not available for this order.</p>
+                <p>
+                    Pickup code not available for this order.
+                </p>
 
             {% endif %}
 
+
             <!-- ORDERED ITEMS -->
 
-            <h4 style="margin-top: 20px;">Ordered Items</h4>
+            <h4 style="margin-top: 20px;">
+                Ordered Items
+            </h4>
 
             <table>
+
                 <thead>
+
                     <tr>
+
                         <th>Food</th>
+
                         <th>Quantity</th>
+
                         <th>Price</th>
+
                         <th>Subtotal</th>
+
                     </tr>
+
                 </thead>
 
                 <tbody>
+
                     {% for item in order.items %}
+
                     <tr>
+
                         <td>{{ item.name }}</td>
+
                         <td>{{ item.quantity }}</td>
-                        <td>₹{{ "%.2f"|format(item.price) }}</td>
-                        <td>₹{{ "%.2f"|format(item.subtotal) }}</td>
+
+                        <td>
+                            ₹{{ "%.2f"|format(item.price) }}
+                        </td>
+
+                        <td>
+                            ₹{{ "%.2f"|format(item.subtotal) }}
+                        </td>
+
                     </tr>
+
                     {% endfor %}
+
                 </tbody>
+
             </table>
 
-            <!-- TOTAL -->
+
+            <!-- ORDER TOTAL -->
 
             <h3 style="text-align: right; margin-top: 20px;">
+
                 Total: ₹{{ "%.2f"|format(order.total_amount) }}
+
             </h3>
+
 
             <!-- PAYMENT DETAILS -->
 
@@ -368,56 +677,88 @@
                 {% if order.payment %}
 
                     <p>
+
                         <strong>Payment Method:</strong>
+
                         {{ order.payment.payment_method|upper }}
+
                     </p>
 
                     <p>
+
                         <strong>Payment Status:</strong>
 
                         {% if order.payment.payment_status == 'paid' %}
-                            <span class="status paid">PAID</span>
+
+                            <span class="status paid">
+                                PAID
+                            </span>
+
                         {% else %}
-                            <span class="status pending">PENDING</span>
+
+                            <span class="status pending">
+                                PENDING
+                            </span>
+
                         {% endif %}
+
                     </p>
 
                     {% if order.payment.paid_at %}
+
                         <p>
+
                             <strong>Paid At:</strong>
+
                             {{ order.payment.paid_at.strftime("%d-%m-%Y %I:%M %p") }}
+
                         </p>
+
                     {% endif %}
 
                 {% else %}
 
-                    <p>Payment information not available.</p>
+                    <p>
+                        Payment information not available.
+                    </p>
 
                 {% endif %}
 
             </div>
+
 
             <!-- COLLECTION INFORMATION -->
 
             {% if order.order_status == 'collected' %}
 
                 <div class="alert alert-success mt-3">
-                    <strong>Order Collected Successfully!</strong>
+
+                    <strong>
+                        Order Collected Successfully!
+                    </strong>
 
                     {% if order.collected_at %}
+
                         <p class="mb-0">
+
                             Collected At:
+
                             {{ order.collected_at.strftime("%d-%m-%Y %I:%M %p") }}
+
                         </p>
+
                     {% endif %}
+
                 </div>
 
             {% elif order.payment and order.payment.payment_status == 'pending' %}
 
                 <div class="alert alert-warning mt-3">
+
                     Cash payment is still pending.
 
                     Ask the customer to show the pickup code and collect cash.
+
                 </div>
 
             {% endif %}
@@ -429,12 +770,185 @@
     {% else %}
 
         <div class="empty-message">
+
             <h3>No orders available.</h3>
+
             <p>Customer orders will appear here.</p>
+
         </div>
 
     {% endif %}
 
 </div>
+
+
+<!-- OWNER LIVE ANALYTICS JAVASCRIPT -->
+
+{% if session.get('role') == 'owner' %}
+
+<script>
+
+async function loadOwnerAnalytics() {
+
+    try {
+
+        const response = await fetch(
+            "{{ url_for('owner_live_analytics') }}",
+            {
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Unable to load analytics"
+            );
+
+        }
+
+        const data = await response.json();
+
+
+        // UPDATE REVENUE
+
+        document.getElementById("liveRevenue").textContent =
+            "₹" + Number(data.today_revenue).toFixed(2);
+
+
+        // UPDATE ORDERS
+
+        document.getElementById("liveOrders").textContent =
+            data.today_orders;
+
+
+        // UPDATE PENDING PAYMENTS
+
+        document.getElementById("livePending").textContent =
+            data.pending_payments;
+
+
+        // UPDATE TOP PRODUCTS
+
+        const container =
+            document.getElementById("topProducts");
+
+        container.replaceChildren();
+
+
+        if (!data.top_items || data.top_items.length === 0) {
+
+            const empty = document.createElement("p");
+
+            empty.className = "analytics-empty";
+
+            empty.textContent =
+                "No paid product sales recorded today.";
+
+            container.appendChild(empty);
+
+        }
+
+        else {
+
+            const maxQuantity = Math.max(
+                ...data.top_items.map(
+                    item => Number(item.quantity)
+                ),
+                1
+            );
+
+
+            data.top_items.forEach(item => {
+
+                const row = document.createElement("div");
+
+                row.className = "product-row";
+
+
+                const details = document.createElement("div");
+
+                details.className = "product-details";
+
+
+                const name = document.createElement("span");
+
+                name.textContent = item.name;
+
+
+                const quantity = document.createElement("span");
+
+                quantity.textContent =
+                    item.quantity + " units | ₹" +
+                    Number(item.sales).toFixed(2);
+
+
+                details.appendChild(name);
+
+                details.appendChild(quantity);
+
+
+                const bar = document.createElement("div");
+
+                bar.className = "product-bar";
+
+
+                const fill = document.createElement("div");
+
+                fill.className = "product-fill";
+
+
+                fill.style.width =
+                    (
+                        Number(item.quantity) /
+                        maxQuantity * 100
+                    ) + "%";
+
+
+                bar.appendChild(fill);
+
+
+                row.appendChild(details);
+
+                row.appendChild(bar);
+
+
+                container.appendChild(row);
+
+            });
+
+        }
+ 
+
+        document.getElementById("analyticsUpdated").textContent =
+
+            "Last updated: " + data.updated_at +
+            " | Auto refresh: 15 seconds";
+
+
+    }
+
+    catch (error) {
+
+        console.error("Analytics error:", error);
+
+        document.getElementById("analyticsUpdated").textContent =
+
+            "Unable to refresh analytics. Retrying...";
+
+    }
+
+}
+ 
+loadOwnerAnalytics();
+setInterval(loadOwnerAnalytics, 15000);
+
+
+</script>
+
+{% endif %}
+
 
 {% endblock %}

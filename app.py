@@ -1,14 +1,16 @@
 from flask import (
     Flask, flash, render_template, request,
-    redirect, session, url_for
+    redirect, session, url_for, jsonify, send_file
 )
 from dotenv import load_dotenv
 from flask_sqlalchemy import SQLAlchemy
-from datetime import datetime
+from datetime import datetime, timedelta
 import os
 import secrets
 import re
-from sqlalchemy import inspect
+from sqlalchemy import inspect, func
+from io import BytesIO
+from openpyxl import Workbook
 
 load_dotenv()
 
@@ -937,6 +939,143 @@ def authority_dashboard():
         pending_orders=pending_orders
     )
 
+
+
+# ---------------- OWNER LIVE ANALYTICS ----------------
+
+@app.route("/owner/live-analytics")
+def owner_live_analytics():
+
+    if "user_id" not in session:
+        return jsonify({"error": "Login required"}), 401
+
+    user = get_logged_in_user()
+
+    if not user or user.role != "owner":
+        return jsonify({"error": "Owner access only"}), 403
+
+    # Python 3.7-compatible India time calculation (UTC + 5 hours 30 minutes).
+    india_offset = timedelta(hours=5, minutes=30)
+    india_now = datetime.utcnow() + india_offset
+    today = india_now.date()
+
+    # Convert the India calendar-day boundaries to UTC-naive DB timestamps.
+    start_india = datetime.combine(today, datetime.min.time())
+    end_india = start_india + timedelta(days=1)
+
+    start_utc = start_india - india_offset
+    end_utc = end_india - india_offset
+
+    today_orders = Order.query.filter(
+        Order.created_at >= start_utc,
+        Order.created_at < end_utc
+    ).count()
+
+    today_revenue = db.session.query(
+        func.coalesce(func.sum(Payment.amount), 0)
+    ).join(
+        Order, Payment.order_id == Order.id
+    ).filter(
+        Payment.payment_status == "paid",
+        Payment.paid_at >= start_utc,
+        Payment.paid_at < end_utc
+    ).scalar()
+
+    pending_payments = Payment.query.filter_by(
+        payment_status="pending"
+    ).count()
+
+    top_items = db.session.query(
+        OrderItem.name,
+        func.sum(OrderItem.quantity).label("quantity"),
+        func.sum(OrderItem.subtotal).label("sales")
+    ).join(
+        Order, OrderItem.order_id == Order.id
+    ).join(
+        Payment, Payment.order_id == Order.id
+    ).filter(
+        Payment.payment_status == "paid",
+        Order.created_at >= start_utc,
+        Order.created_at < end_utc
+    ).group_by(
+        OrderItem.name
+    ).order_by(
+        func.sum(OrderItem.quantity).desc()
+    ).limit(5).all()
+
+    return jsonify({
+        "today_orders": today_orders,
+        "today_revenue": float(today_revenue or 0),
+        "pending_payments": pending_payments,
+        "top_items": [
+            {
+                "name": item.name,
+                "quantity": int(item.quantity or 0),
+                "sales": float(item.sales or 0)
+            }
+            for item in top_items
+        ],
+        "updated_at": india_now.strftime("%d-%m-%Y %I:%M:%S %p")
+    })
+
+
+# ---------------- OWNER EXPORT ANALYTICS ----------------
+@app.route("/owner/export-analytics")
+def export_analytics():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    user = get_logged_in_user()
+
+    if not user or user.role != "owner":
+        return "Access Denied! Owner only.", 403
+
+    try:
+        workbook = Workbook()
+        sheet = workbook.active
+        sheet.title = "Canteen Analytics"
+
+        sheet.append([
+            "Order ID",
+            "Product",
+            "Quantity",
+            "Price",
+            "Subtotal",
+            "Payment Status",
+            "Order Date"
+        ])
+
+        orders = Order.query.order_by(
+            Order.created_at.desc()
+        ).all()
+
+        for order in orders:
+            for item in order.items:
+                sheet.append([
+                    order.id,
+                    item.name,
+                    item.quantity,
+                    item.price,
+                    item.subtotal,
+                    order.payment.payment_status if order.payment else "N/A",
+                    order.created_at.strftime("%Y-%m-%d %H:%M:%S")
+                    if order.created_at else ""
+                ])
+
+        output = BytesIO()
+        workbook.save(output)
+        output.seek(0)
+
+        return send_file(
+            output,
+            as_attachment=True,
+            download_name="Canteen_Analytics.xlsx",
+            mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+
+    except ImportError:
+        return "Excel export requires openpyxl. Install it using: pip install openpyxl", 500
 
 # ---------------- ADD SALESMAN ----------------
 
