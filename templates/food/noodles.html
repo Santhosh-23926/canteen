@@ -1,72 +1,390 @@
+
 {% extends "base.html" %}
 
 {% block content %}
 
 <style>
-.food-container {
-    max-width: 1200px;
+.noodles-page {
+    max-width: 1250px;
     margin: auto;
-    padding: 25px;
+    padding: 25px 20px 50px;
+    overflow: hidden;
 }
-.food-title {
+
+/* ANIMATED HERO */
+.noodles-hero {
+    min-height: 270px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 22px;
+    margin-bottom: 45px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     text-align: center;
-    color: #9b3d00;
+    padding: 30px 20px;
+    color: white;
+    background:
+        linear-gradient(110deg, rgba(20,15,10,.94), rgba(125,35,10,.76)),
+        url("https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=1400");
+    background-size: cover;
+    background-position: center;
+    animation: heroEnter 1s ease both;
+}
+
+.noodles-hero::before,
+.noodles-hero::after {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border: 1px solid rgba(255,255,255,.17);
+    border-radius: 50%;
+    animation: rotate 18s linear infinite;
+}
+
+.noodles-hero::before {
+    left: -100px;
+    top: -100px;
+}
+
+.noodles-hero::after {
+    right: -100px;
+    bottom: -130px;
+    animation-direction: reverse;
+}
+
+.noodles-hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.noodles-hero h1 {
+    font-size: clamp(32px, 5vw, 50px);
+    margin: 12px 0;
+    animation: slideUp 1s ease both;
+}
+
+.noodles-hero p {
+    color: #ffe5c8;
+    font-size: 16px;
+    animation: slideUp 1.3s ease both;
+}
+
+.hero-label {
+    display: inline-block;
+    padding: 8px 18px;
+    border-radius: 25px;
+    background: #ffad42;
+    color: #552000;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+.noodles-bowl {
+    display: inline-block;
+    font-size: 48px;
+    margin-top: 12px;
+    animation: bowlMove 2.5s ease-in-out infinite;
+}
+
+/* FLOATING DECORATIONS */
+.floating-item {
+    position: absolute;
+    font-size: 30px;
+    z-index: 1;
+    animation: floatAround 5s ease-in-out infinite;
+}
+
+.float-a {
+    left: 10%;
+    top: 20%;
+}
+
+.float-b {
+    right: 12%;
+    top: 20%;
+    animation-delay: 1s;
+}
+
+.float-c {
+    left: 18%;
+    bottom: 15%;
+    animation-delay: 2s;
+}
+
+.float-d {
+    right: 18%;
+    bottom: 12%;
+    animation-delay: 1.5s;
+}
+
+/* STEAM */
+.noodle-steam {
+    display: inline-flex;
+    gap: 7px;
+    height: 35px;
+    vertical-align: middle;
+    align-items: end;
+    margin-left: 8px;
+}
+
+.noodle-steam span {
+    width: 5px;
+    height: 23px;
+    display: block;
+    border-radius: 50%;
+    background: rgba(255,255,255,.7);
+    filter: blur(2px);
+    animation: steam 1.5s ease-in-out infinite;
+}
+
+.noodle-steam span:nth-child(2) {
+    height: 30px;
+    animation-delay: .4s;
+}
+
+.noodle-steam span:nth-child(3) {
+    animation-delay: .8s;
+}
+
+/* SECTION TITLE */
+.food-heading {
+    text-align: center;
     margin-bottom: 30px;
 }
+
+.food-heading h2 {
+    color: #783000;
+    font-size: 29px;
+    margin-bottom: 8px;
+}
+
+.food-heading p {
+    color: #888;
+    font-size: 14px;
+}
+
+/* FOOD GRID */
 .food-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
     gap: 25px;
 }
+
+/* FOOD CARD */
 .food-card {
-    background: white;
-    border-radius: 15px;
+    background: #fff;
+    border-radius: 17px;
     overflow: hidden;
-    box-shadow: 0 4px 15px #0002;
     text-align: center;
-    padding-bottom: 20px;
-    transition: 0.3s;
+    border: 1px solid #f1e4d8;
+    box-shadow: 0 5px 20px rgba(60,30,10,.09);
+    animation: cardEnter .7s ease both;
+    transition: transform .35s ease, box-shadow .35s ease;
 }
+
 .food-card:hover {
-    transform: translateY(-7px);
-    box-shadow: 0 8px 22px #0003;
+    transform: translateY(-10px);
+    box-shadow: 0 15px 30px rgba(110,50,10,.2);
 }
-.food-card img {
+
+.food-image {
+    height: 195px;
+    overflow: hidden;
+    position: relative;
+}
+
+.food-image img {
     width: 100%;
-    height: 190px;
+    height: 100%;
     object-fit: cover;
+    transition: transform .6s ease;
 }
+
+.food-card:hover .food-image img {
+    transform: scale(1.12);
+}
+
+.food-image::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 70%, rgba(0,0,0,.15));
+    pointer-events: none;
+}
+
+.food-info {
+    padding: 17px 15px 20px;
+}
+
 .food-card h3 {
-    margin: 15px 5px 8px;
-    color: #333;
+    color: #332219;
+    font-size: 18px;
+    margin: 5px 0 10px;
 }
-.food-card p {
-    color: #e76f00;
-    font-size: 19px;
-    font-weight: bold;
+
+.food-description {
+    color: #888;
+    font-size: 13px;
+    margin-bottom: 12px;
 }
-.food-card form {
-    margin-top: 12px;
+
+.food-price {
+    color: #df6500;
+    font-size: 23px;
+    font-weight: 800;
+    margin: 12px 0;
 }
-.food-card button {
-    background: #e76f00;
-    color: white;
+
+/* ADD TO CART */
+.add-cart-btn {
+    width: 90%;
+    padding: 12px 15px;
     border: none;
-    padding: 11px 25px;
-    border-radius: 7px;
-    cursor: pointer;
+    border-radius: 9px;
+    color: white;
+    background: linear-gradient(110deg, #e76f00, #ff9b24);
     font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(231,111,0,.2);
+    transition: all .3s ease;
 }
-.food-card button:hover {
-    background: #bd5900;
+
+.add-cart-btn:hover {
+    background: linear-gradient(110deg, #b94d00, #e76f00);
+    transform: scale(1.04);
+    box-shadow: 0 7px 18px rgba(231,111,0,.35);
 }
+
+.add-cart-btn:active {
+    transform: scale(.96);
+}
+
+/* ANIMATIONS */
+@keyframes heroEnter {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bowlMove {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-12px) rotate(5deg); }
+}
+
+@keyframes floatAround {
+    0%, 100% { transform: translateY(0) rotate(-8deg); }
+    50% { transform: translateY(-20px) rotate(10deg); }
+}
+
+@keyframes steam {
+    0% { opacity: 0; transform: translateY(8px) scaleY(.7); }
+    50% { opacity: .9; }
+    100% { opacity: 0; transform: translateY(-16px) scaleY(1.2); }
+}
+
+@keyframes cardEnter {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes rotate {
+    to { transform: rotate(360deg); }
+}
+
+/* RESPONSIVE */
 @media(max-width: 600px) {
-    .food-container { padding: 12px; }
+    .noodles-page {
+        padding: 15px 10px 35px;
+    }
+
+    .noodles-hero {
+        min-height: 230px;
+        padding: 25px 12px;
+    }
+
+    .noodles-hero p {
+        font-size: 14px;
+    }
+
+    .floating-item {
+        font-size: 21px;
+    }
+
+    .food-grid {
+        gap: 17px;
+    }
+
+    .food-image {
+        height: 180px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    .noodles-hero,
+    .noodles-hero h1,
+    .noodles-hero p,
+    .noodles-bowl,
+    .floating-item,
+    .noodle-steam span,
+    .food-card {
+        animation: none;
+    }
+
+    .food-card,
+    .food-image img,
+    .add-cart-btn {
+        transition: none;
+    }
 }
 </style>
 
-<div class="food-container">
-    <h1 class="food-title">🍜 Noodles Menu</h1>
+<div class="noodles-page">
+
+    <!-- ANIMATED NOODLES HERO -->
+    <section class="noodles-hero">
+
+        <span class="floating-item float-a">🥢</span>
+        <span class="floating-item float-b">🌶️</span>
+        <span class="floating-item float-c">🥕</span>
+        <span class="floating-item float-d">✨</span>
+
+        <div class="noodles-hero-content">
+
+            <span class="hero-label">HOT • FRESH • TASTY</span>
+
+            <h1>
+                Noodles Station
+                <span class="noodle-steam">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+            </h1>
+
+            <p>
+                Delicious noodles prepared with fresh vegetables,
+                spices and authentic flavours.
+            </p>
+
+            <div class="noodles-bowl">🍜</div>
+
+        </div>
+
+    </section>
+
+    <!-- FOOD HEADING -->
+    <div class="food-heading">
+        <h2>Explore Our Noodles</h2>
+        <p>Freshly cooked noodles for every food lover!</p>
+    </div>
 
     <div class="food-grid">
 
@@ -84,51 +402,72 @@
         ] %}
 
         {% for id, name, price in foods %}
-        <div class="food-card">
 
-            {% if name == "Veg Noodles" %}
-                <img src="https://images.unsplash.com/photo-1585032226651-759b368d7246?w=600" alt="{{ name }}">
+        <div class="food-card"
+             style="animation-delay: {{ loop.index0 * 0.08 }}s;">
 
-            {% elif name == "Egg Noodles" %}
-                <img src="https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=600" alt="{{ name }}">
+            <div class="food-image">
 
-            {% elif name == "Chicken Noodles" %}
-                <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600" alt="{{ name }}">
+                {% if name == "Veg Noodles" %}
+                    <img src="https://images.unsplash.com/photo-1585032226651-759b368d7246?w=600" alt="{{ name }}" loading="lazy">
 
-            {% elif name == "Schezwan Noodles" %}
-                <img src="https://images.unsplash.com/photo-1555126634-323283e090fa?w=600" alt="{{ name }}">
+                {% elif name == "Egg Noodles" %}
+                    <img src="https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=600" alt="{{ name }}" loading="lazy">
 
-            {% elif name == "Hakka Noodles" %}
-                <img src="https://images.unsplash.com/photo-1585032226651-759b368d7246?w=600" alt="{{ name }}">
+                {% elif name == "Chicken Noodles" %}
+                    <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600" alt="{{ name }}" loading="lazy">
 
-            {% elif name == "Paneer Noodles" %}
-                <img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?w=600" alt="{{ name }}">
+                {% elif name == "Schezwan Noodles" %}
+                    <img src="https://images.unsplash.com/photo-1555126634-323283e090fa?w=600" alt="{{ name }}" loading="lazy">
 
-            {% elif name == "Mixed Noodles" %}
-                <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600" alt="{{ name }}">
+                {% elif name == "Hakka Noodles" %}
+                    <img src="https://images.unsplash.com/photo-1585032226651-759b368d7246?w=600" alt="{{ name }}" loading="lazy">
 
-            {% elif name == "Chilli Garlic Noodles" %}
-                <img src="https://images.unsplash.com/photo-1555126634-323283e090fa?w=600" alt="{{ name }}">
+                {% elif name == "Paneer Noodles" %}
+                    <img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?w=600" alt="{{ name }}" loading="lazy">
 
-            {% elif name == "Singapore Noodles" %}
-                <img src="https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=600" alt="{{ name }}">
+                {% elif name == "Mixed Noodles" %}
+                    <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600" alt="{{ name }}" loading="lazy">
 
-            {% elif name == "Special Chicken Noodles" %}
-                <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600" alt="{{ name }}">
+                {% elif name == "Chilli Garlic Noodles" %}
+                    <img src="https://images.unsplash.com/photo-1555126634-323283e090fa?w=600" alt="{{ name }}" loading="lazy">
 
-            {% endif %}
+                {% elif name == "Singapore Noodles" %}
+                    <img src="https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=600" alt="{{ name }}" loading="lazy">
 
-            <h3>{{ name }}</h3>
-            <p>₹{{ price }}</p>
+                {% elif name == "Special Chicken Noodles" %}
+                    <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600" alt="{{ name }}" loading="lazy">
 
-            <form action="{{ url_for('add_to_cart', item_id=id) }}" method="POST">
-                <button type="submit">Add to Cart</button>
-            </form>
+                {% endif %}
+
+            </div>
+
+            <div class="food-info">
+
+                <h3>{{ name }}</h3>
+
+                <p class="food-description">
+                    Freshly prepared with delicious flavours.
+                </p>
+
+                <p class="food-price">₹{{ price }}</p>
+
+                <form action="{{ url_for('add_to_cart', item_id=id) }}" method="POST">
+
+                    <button type="submit" class="add-cart-btn">
+                        🛒 Add to Cart
+                    </button>
+
+                </form>
+
+            </div>
 
         </div>
+
         {% endfor %}
 
     </div>
+
 </div>
 
 {% endblock %}

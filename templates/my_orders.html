@@ -3,58 +3,378 @@
 
 {% block content %}
 
-<div class="container mt-5">
+<style>
+.orders-wrapper {
+    max-width: 1050px;
+    margin: 40px auto;
+    padding: 20px;
+    animation: pageEnter 0.7s ease;
+}
 
-    <h2 class="text-center mb-4">My Orders</h2>
+@keyframes pageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.orders-heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.orders-heading .order-icon {
+    display: inline-block;
+    font-size: 55px;
+    animation: basketFloat 2s infinite ease-in-out;
+}
+
+@keyframes basketFloat {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-10px) rotate(5deg); }
+}
+
+.orders-heading h2 {
+    color: #202b38;
+    font-size: 32px;
+    margin: 10px 0 5px;
+}
+
+.orders-heading p {
+    color: #888;
+    font-size: 14px;
+}
+
+.orders-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 22px;
+}
+
+.order-card {
+    background: white;
+    padding: 23px;
+    border-radius: 17px;
+    box-shadow: 0 6px 25px rgba(0,0,0,0.07);
+    border: 1px solid #eee;
+    position: relative;
+    overflow: hidden;
+    transition: 0.3s ease;
+    animation: cardEnter 0.6s ease both;
+}
+
+.order-card:nth-child(2) { animation-delay: 0.1s; }
+.order-card:nth-child(3) { animation-delay: 0.2s; }
+.order-card:nth-child(4) { animation-delay: 0.3s; }
+
+@keyframes cardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.order-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, #e87520, #ffbd72);
+}
+
+.order-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+}
+
+.order-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.order-number {
+    font-size: 17px;
+    font-weight: bold;
+    color: #202b38;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #e5f7eb;
+    color: #198754;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+}
+
+.pickup-box {
+    background: linear-gradient(135deg, #202b38, #34495e);
+    color: white;
+    padding: 18px;
+    border-radius: 12px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.pickup-box p {
+    margin: 0 0 8px;
+    color: #cbd5df;
+    font-size: 12px;
+}
+
+.pickup-code {
+    color: #ffad55;
+    font-size: 25px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    animation: codeGlow 2s infinite alternate;
+}
+
+@keyframes codeGlow {
+    from { text-shadow: 0 0 2px #ffad55; }
+    to { text-shadow: 0 0 12px #ffad55; }
+}
+
+.order-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+}
+
+.order-info span:first-child {
+    color: #777;
+}
+
+.order-info strong {
+    color: #333;
+    text-align: right;
+}
+
+.order-total {
+    color: #e87520 !important;
+    font-size: 19px;
+}
+
+.payment-status {
+    color: #198754;
+}
+
+.view-order-btn {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    background: linear-gradient(135deg, #e87520, #ff9d3d);
+    color: white;
+    padding: 12px;
+    border-radius: 9px;
+    font-weight: bold;
+    margin-top: 20px;
+    transition: 0.3s;
+}
+
+.view-order-btn:hover {
+    background: #202b38;
+    color: white;
+    transform: translateY(-3px);
+}
+
+.empty-orders {
+    text-align: center;
+    background: white;
+    padding: 55px 20px;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px #0001;
+}
+
+.empty-icon {
+    font-size: 75px;
+    display: inline-block;
+    animation: emptyFloat 2s infinite ease-in-out;
+}
+
+@keyframes emptyFloat {
+    50% { transform: translateY(-12px); }
+}
+
+.empty-orders h3 {
+    color: #202b38;
+    margin: 15px 0 8px;
+}
+
+.empty-orders p {
+    color: #888;
+    margin-bottom: 22px;
+}
+
+.explore-btn {
+    display: inline-block;
+    background: #e87520;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.explore-btn:hover {
+    background: #202b38;
+    color: white;
+}
+
+@media(max-width: 500px) {
+    .orders-wrapper {
+        padding: 12px;
+        margin: 25px auto;
+    }
+
+    .orders-heading h2 {
+        font-size: 26px;
+    }
+
+    .order-card {
+        padding: 18px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    .orders-heading .order-icon,
+    .pickup-code,
+    .empty-icon,
+    .order-card,
+    .orders-wrapper {
+        animation: none;
+    }
+
+    * {
+        transition: none !important;
+    }
+}
+</style>
+
+<div class="orders-wrapper">
+
+    <div class="orders-heading">
+
+        <div class="order-icon">🛍️</div>
+
+        <h2>My Orders</h2>
+
+        <p>
+            Track your orders and view your pickup details
+        </p>
+
+    </div>
 
     {% if orders %}
 
-        {% for order in orders %}
+        <div class="orders-grid">
 
-        <div class="card shadow-sm mb-4 p-3">
+            {% for order in orders %}
 
-            <div class="d-flex justify-content-between">
+            <div class="order-card">
 
-                <h5>Order #{{ order.id }}</h5>
+                <div class="order-top">
 
-                <span class="badge bg-success">
-                    {{ order.order_status|upper }}
-                </span>
+                    <span class="order-number">
+                        Order #{{ order.id }}
+                    </span>
+
+                    <span class="status-badge">
+                        {{ order.order_status|upper }}
+                    </span>
+
+                </div>
+
+                <div class="pickup-box">
+
+                    <p>YOUR CUSTOMER PICKUP CODE</p>
+
+                    <div class="pickup-code">
+                        {{ order.pickup_code }}
+                    </div>
+
+                </div>
+
+                <div class="order-info">
+
+                    <span>Total Amount</span>
+
+                    <strong class="order-total">
+                        ₹{{ "%.2f"|format(order.total_amount) }}
+                    </strong>
+
+                </div>
+
+                <div class="order-info">
+
+                    <span>Payment Method</span>
+
+                    <strong>
+                        {{ order.payment.payment_method|upper if order.payment else "UNKNOWN" }}
+                    </strong>
+
+                </div>
+
+                <div class="order-info">
+
+                    <span>Payment Status</span>
+
+                    <strong class="payment-status">
+                        {{ order.payment.payment_status|upper if order.payment else "UNKNOWN" }}
+                    </strong>
+
+                </div>
+
+                <a
+                    href="{{ url_for('order_details', order_id=order.id) }}"
+                    class="view-order-btn"
+                >
+                    View Order Details →
+                </a>
 
             </div>
 
-            <h4 class="text-success">
-                {{ order.pickup_code }}
-            </h4>
-
-            <p>
-                <strong>Total:</strong>
-                ₹{{ "%.2f"|format(order.total_amount) }}
-            </p>
-
-            <p>
-                <strong>Payment:</strong>
-                {{ order.payment.payment_method|upper }}
-                -
-                {{ order.payment.payment_status|upper if order.payment else "UNKNOWN" }}
-            </p>
-
-            <a
-                href="{{ url_for('order_details', order_id=order.id) }}"
-                class="btn btn-outline-primary"
-            >
-                View Order
-            </a>
+            {% endfor %}
 
         </div>
 
-        {% endfor %}
-
     {% else %}
 
-        <p class="text-center">
-            You have not placed any orders yet.
-        </p>
+        <div class="empty-orders">
+
+            <div class="empty-icon">🛒</div>
+
+            <h3>No Orders Yet!</h3>
+
+            <p>
+                You haven't placed any orders.
+                Explore our delicious menu and order your favourite food.
+            </p>
+
+            <a href="{{ url_for('menu') }}" class="explore-btn">
+                🍕 Explore Menu
+            </a>
+
+        </div>
 
     {% endif %}
 

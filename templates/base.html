@@ -5,186 +5,369 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Canteen Management System</title>
+    <title>Food Corner | Smart Canteen</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
         * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f5f6fa;
-            color: #222;
+            font-family: 'Poppins', sans-serif;
+            background: #fffaf5;
+            color: #252525;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
         }
 
+        /* NAVBAR */
+
         nav {
-            background: #202b38;
+            background: rgba(25, 32, 43, 0.97);
             padding: 16px 5%;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.12);
+            animation: navAppear 0.7s ease;
         }
 
-        nav .logo {
+        .logo {
             color: white;
-            font-size: 22px;
-            font-weight: bold;
+            font-size: 25px;
+            font-weight: 800;
             text-decoration: none;
+            letter-spacing: -1px;
+            transition: 0.3s;
         }
 
-        nav .links {
+        .logo span {
+            color: #ff9f43;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .links {
             display: flex;
-            gap: 18px;
-            flex-wrap: wrap;
+            gap: 22px;
             align-items: center;
+            flex-wrap: wrap;
         }
 
-        nav a {
-            color: white;
+        .links a {
+            color: #e9edf3;
             text-decoration: none;
-            font-size: 15px;
+            font-size: 13px;
+            font-weight: 500;
+            position: relative;
+            transition: 0.3s ease;
         }
 
-        nav a:hover {
-            color: #ffbd59;
+        .links a:not(.verify-link):not(.add-salesman-link)::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -6px;
+            width: 0;
+            height: 2px;
+            background: #ff9f43;
+            transition: width 0.3s ease;
         }
 
-        nav .username {
-            color: #ffbd59;
-            font-weight: bold;
+        .links a:hover {
+            color: #ffad60;
         }
 
-        nav .verify-link {
-            background: #198754;
-            padding: 9px 13px;
-            border-radius: 5px;
+        .links a:hover::after {
+            width: 100%;
+        }
+
+        .username {
+            color: #ffb45e;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* NAVIGATION BUTTONS */
+
+        .links .verify-link,
+        .links .add-salesman-link {
+            padding: 10px 16px;
+            border-radius: 9px;
             color: white;
+            transition: 0.3s ease;
         }
 
-        nav .verify-link:hover {
-            background: #146c43;
-            color: white;
+        .verify-link {
+            background: linear-gradient(135deg, #16a085, #198754);
         }
 
-        nav .add-salesman-link {
-            background: #0d6efd;
-            padding: 9px 13px;
-            border-radius: 5px;
-            color: white;
+        .add-salesman-link {
+            background: linear-gradient(135deg, #3978f6, #174bc4);
         }
 
-        nav .add-salesman-link:hover {
-            background: #0b5ed7;
+        .links .verify-link:hover,
+        .links .add-salesman-link:hover {
+            transform: translateY(-3px);
             color: white;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.25);
         }
+
+        /* MAIN CONTENT */
 
         .main-content {
+            width: 100%;
+            flex: 1;
             min-height: 75vh;
-            padding: 25px 5%;
+            padding: 35px 5%;
+            animation: pageAppear 0.7s ease both;
         }
 
+        /* FLASH MESSAGES */
+
         .flash {
-            padding: 12px;
-            margin: 10px auto;
-            border-radius: 6px;
+            padding: 15px 20px;
+            margin: 15px auto;
+            border-radius: 12px;
             max-width: 1000px;
+            font-size: 14px;
+            font-weight: 500;
+            animation: slideDown 0.5s ease both;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
         }
 
         .success {
-            background: #d4edda;
-            color: #155724;
+            background: #dcfce7;
+            color: #166534;
+            border-left: 5px solid #22c55e;
         }
 
         .danger {
-            background: #f8d7da;
-            color: #721c24;
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 5px solid #ef4444;
         }
 
         .warning {
-            background: #fff3cd;
-            color: #856404;
+            background: #fef3c7;
+            color: #92400e;
+            border-left: 5px solid #f59e0b;
         }
+
+        /* BUTTONS */
 
         button, .btn {
             display: inline-block;
-            background: #e76f00;
+            background: linear-gradient(135deg, #ff9638, #e76f00);
             color: white;
-            padding: 10px 17px;
+            padding: 12px 20px;
             border: none;
-            border-radius: 5px;
+            border-radius: 10px;
             text-decoration: none;
             cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            transition: all 0.3s ease;
         }
 
         button:hover, .btn:hover {
-            background: #c65e00;
-        }
-
-        input, select, textarea {
-            width: 100%;
-            padding: 11px;
-            margin: 7px 0 15px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
-
-        footer {
-            text-align: center;
-            padding: 20px;
-            background: #202b38;
+            background: linear-gradient(135deg, #ed7d18, #c65e00);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(231,111,0,0.25);
             color: white;
         }
 
-        @media (max-width: 600px) {
-            nav {
-                flex-direction: column;
-            }
+        button:active, .btn:active {
+            transform: scale(0.97);
+        }
 
-            nav .links {
-                justify-content: center;
-                gap: 13px;
+        /* FORM ELEMENTS */
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px 15px;
+            margin: 7px 0 16px;
+            border: 1px solid #e3e3e3;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #ff9638;
+            box-shadow: 0 0 0 4px rgba(255,150,56,0.12);
+        }
+
+        /* FOOTER */
+
+        footer {
+            text-align: center;
+            padding: 24px 15px;
+            background: #19202b;
+            color: #cbd0d8;
+            font-size: 13px;
+            margin-top: auto;
+        }
+
+        footer p {
+            line-height: 1.8;
+        }
+
+        footer span {
+            color: #ff9f43;
+            font-weight: 700;
+        }
+
+        /* ANIMATIONS */
+
+        @keyframes navAppear {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
             }
         }
+
+        @keyframes pageAppear {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* MOBILE RESPONSIVE */
+
+        @media (max-width: 768px) {
+
+            nav {
+                flex-direction: column;
+                padding: 17px 4%;
+                text-align: center;
+            }
+
+            .logo {
+                font-size: 23px;
+            }
+
+            .links {
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .links a {
+                font-size: 12px;
+            }
+
+            .main-content {
+                padding: 25px 4%;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .links {
+                gap: 12px;
+            }
+
+            .links a {
+                font-size: 11px;
+            }
+
+            .main-content {
+                padding: 20px 4%;
+            }
+        }
+
+        /* ACCESSIBILITY */
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
     </style>
 </head>
 
 <body>
+
+    <!-- NAVBAR -->
+
     <nav>
+
         <a class="logo" href="{{ url_for('index') }}">
-            Food Corner
+            🍽 Food <span>Corner.</span>
         </a>
+
         <div class="links">
-            <a href="{{ url_for('index') }}">
-                Home
-            </a>
-            <a href="{{ url_for('menu') }}">
-                Menu
-            </a>
+
+            <a href="{{ url_for('index') }}">Home</a>
+
+            <a href="{{ url_for('menu') }}">Menu</a>
+
             {% if session.get('user_id') %}
 
                 <span class="username">
-                    Hi, {{ session.get('username') }}
+                    👋 Hi, {{ session.get('username') }}
                 </span>
 
                 {% if session.get('role') in ['owner', 'salesman', 'authority'] %}
+
                     <a href="{{ url_for('authority_dashboard') }}">
                         Dashboard
                     </a>
 
                     <a class="verify-link"
                        href="{{ url_for('collect_order') }}">
-                        Verify Pickup Code
+                        ✓ Verify Pickup Code
                     </a>
 
                     {% if session.get('role') == 'owner' %}
 
                         <a class="add-salesman-link"
                            href="{{ url_for('add_salesman') }}">
-                            Add Salesman
+                            + Add Salesman
                         </a>
 
                     {% endif %}
@@ -192,7 +375,7 @@
                 {% else %}
 
                     <a href="{{ url_for('view_cart') }}">
-                        Cart
+                        🛒 Cart
                     </a>
 
                     <a href="{{ url_for('my_orders') }}">
@@ -206,16 +389,14 @@
                 </a>
 
             {% else %}
-                <a href="{{ url_for('view_cart') }}">
-                    Cart
-                </a>
 
-                <a href="{{ url_for('login') }}">
-                    Login
-                </a>
+                <a href="{{ url_for('view_cart') }}">🛒 Cart</a>
 
-                <a href="{{ url_for('signup') }}">
-                    Signup
+                <a href="{{ url_for('login') }}">Login</a>
+
+                <a class="add-salesman-link"
+                   href="{{ url_for('signup') }}">
+                    Sign Up
                 </a>
 
             {% endif %}
@@ -223,6 +404,9 @@
         </div>
 
     </nav>
+
+    <!-- FLASH MESSAGES -->
+
     {% with messages = get_flashed_messages(with_categories=true) %}
 
         {% if messages %}
@@ -239,19 +423,26 @@
 
     {% endwith %}
 
-
     <!-- MAIN CONTENT -->
 
-    <div class="main-content">
+    <main class="main-content">
 
         {% block content %}
         {% endblock %}
 
-    </div>
+    </main>
+
+    <!-- FOOTER -->
+
     <footer>
 
         <p>
-            © 2026 Food Corner | Canteen Management System
+            © 2026 <span>Food Corner</span> |
+            Smart Canteen Management System
+        </p>
+
+        <p>
+            Fresh Food • Smart Ordering • Easy Pickup
         </p>
 
     </footer>

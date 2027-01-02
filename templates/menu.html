@@ -4,68 +4,715 @@
 {% block content %}
 
 <style>
-.menu-heading {
-    text-align: center;
-    margin-bottom: 30px;
+
+/* ==============================
+   MAIN MENU THEME
+============================== */
+
+.menu-page {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding: 30px 18px 55px;
+    background: #fffaf3;
+    border-radius: 20px;
+    min-height: 650px;
 }
+
+/* Animated background bubbles */
+
+.bubble {
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    background: #ffad60;
+    opacity: 0.12;
+    pointer-events: none;
+    animation: bubbleMove 9s infinite ease-in-out;
+}
+
+.bubble.one {
+    width: 100px;
+    height: 100px;
+    top: 15%;
+    left: -30px;
+}
+
+.bubble.two {
+    width: 65px;
+    height: 65px;
+    top: 55%;
+    right: 3%;
+    animation-delay: 2s;
+}
+
+.bubble.three {
+    width: 130px;
+    height: 130px;
+    bottom: 5%;
+    left: 35%;
+    animation-delay: 4s;
+}
+
+@keyframes bubbleMove {
+    0%, 100% {
+        transform: translateY(0) scale(1);
+    }
+    50% {
+        transform: translateY(-45px) scale(1.15);
+    }
+}
+
+/* ==============================
+   ANIMATED CHEF BANNER
+============================== */
+
+.chef-banner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 230px;
+    padding: 30px 45px;
+    margin-bottom: 45px;
+    overflow: hidden;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #292b35, #4a3027);
+    color: white;
+    box-shadow: 0 12px 30px #0002;
+}
+
+.chef-banner::before {
+    content: "";
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    right: 12%;
+    top: -160px;
+    border-radius: 50%;
+    background: #ff9e43;
+    opacity: 0.12;
+}
+
+.chef-info {
+    position: relative;
+    z-index: 2;
+    max-width: 530px;
+}
+
+.chef-info small {
+    color: #ffb45d;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.chef-info h1 {
+    font-size: clamp(28px, 4vw, 42px);
+    margin: 15px 0 10px;
+    line-height: 1.2;
+}
+
+.chef-info h1 span {
+    color: #ffad52;
+}
+
+.chef-info p {
+    color: #e2d9d3;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+/* Animated chef */
+
+.chef-animation {
+    position: relative;
+    z-index: 2;
+    width: 200px;
+    height: 175px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.chef-character {
+    font-size: 105px;
+    position: relative;
+    z-index: 2;
+    animation: chefCooking 2s ease-in-out infinite;
+    transform-origin: bottom center;
+}
+
+@keyframes chefCooking {
+    0%, 100% {
+        transform: translateY(0) rotate(-5deg);
+    }
+    50% {
+        transform: translateY(-13px) rotate(5deg);
+    }
+}
+
+/* Cooking pan */
+
+.pan {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    font-size: 48px;
+    animation: panMove 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes panMove {
+    from {
+        transform: rotate(-12deg);
+    }
+    to {
+        transform: rotate(12deg);
+    }
+}
+
+/* Rising steam */
+
+.steam {
+    position: absolute;
+    bottom: 55px;
+    right: 45px;
+    width: 12px;
+    height: 35px;
+    border-radius: 50%;
+    border-left: 4px solid #fff;
+    opacity: 0;
+    animation: steamRise 2s infinite ease-out;
+}
+
+.steam:nth-child(2) {
+    right: 70px;
+    animation-delay: 0.5s;
+}
+
+.steam:nth-child(3) {
+    right: 95px;
+    animation-delay: 1s;
+}
+
+@keyframes steamRise {
+    0% {
+        transform: translateY(15px) scale(0.5);
+        opacity: 0;
+    }
+    40% {
+        opacity: 0.8;
+    }
+    100% {
+        transform: translateY(-50px) scale(1.3);
+        opacity: 0;
+    }
+}
+
+/* ==============================
+   FLOATING FOOD
+============================== */
+
+.floating-food {
+    position: absolute;
+    z-index: 1;
+    font-size: 30px;
+    pointer-events: none;
+    animation: foodFloat 5s ease-in-out infinite;
+}
+
+.food-a {
+    top: 15px;
+    right: 25%;
+}
+
+.food-b {
+    bottom: 20px;
+    right: 8%;
+    animation-delay: 1s;
+}
+
+.food-c {
+    top: 35px;
+    right: 5%;
+    animation-delay: 2s;
+}
+
+@keyframes foodFloat {
+    0%, 100% {
+        transform: translateY(0) rotate(-10deg);
+    }
+    50% {
+        transform: translateY(-22px) rotate(15deg);
+    }
+}
+
+/* ==============================
+   SECTION HEADING
+============================== */
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.section-heading span {
+    color: #ed862b;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.section-heading h2 {
+    color: #292929;
+    font-size: 30px;
+    margin: 10px 0;
+}
+
+.section-heading p {
+    color: #888;
+    font-size: 14px;
+}
+
+.heading-line {
+    width: 65px;
+    height: 4px;
+    background: #f28b30;
+    border-radius: 10px;
+    margin: 15px auto;
+}
+
+/* ==============================
+   FOOD CATEGORY GRID
+============================== */
 
 .category-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 25px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 23px;
+    max-width: 1250px;
+    margin: auto;
 }
 
 .category-card {
     background: white;
-    border-radius: 12px;
+    border-radius: 18px;
     overflow: hidden;
-    box-shadow: 0 4px 12px #0002;
-    text-align: center;
-    padding-bottom: 20px;
+    border: 1px solid #f2e5d8;
+    box-shadow: 0 8px 25px #0000000d;
+    animation: cardEntrance 0.8s ease both;
+    transition: transform 0.4s, box-shadow 0.4s;
 }
 
-.category-card img {
+.category-card:nth-child(2) {
+    animation-delay: .15s;
+}
+
+.category-card:nth-child(3) {
+    animation-delay: .3s;
+}
+
+.category-card:nth-child(4) {
+    animation-delay: .45s;
+}
+
+@keyframes cardEntrance {
+    from {
+        opacity: 0;
+        transform: translateY(45px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.category-card:hover {
+    transform: translateY(-12px);
+    box-shadow: 0 18px 35px #e98b3030;
+}
+
+/* Food images */
+
+.category-image {
+    height: 200px;
+    overflow: hidden;
+    position: relative;
+    background: #f2e5d8;
+}
+
+.category-image img {
     width: 100%;
-    height: 180px;
+    height: 100%;
     object-fit: cover;
+    transition: transform .7s ease;
 }
 
-.category-card h2 {
-    margin: 15px;
+.category-card:hover .category-image img {
+    transform: scale(1.13);
 }
+
+/* Image icon */
+
+.food-icon {
+    position: absolute;
+    top: 13px;
+    right: 13px;
+    width: 43px;
+    height: 43px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    box-shadow: 0 4px 12px #0002;
+    animation: iconBounce 3s infinite;
+}
+
+@keyframes iconBounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+/* Card content */
+
+.category-content {
+    padding: 22px 15px 25px;
+    text-align: center;
+}
+
+.category-content h3 {
+    color: #292929;
+    font-size: 21px;
+    margin: 0 0 10px;
+}
+
+.category-content p {
+    color: #888;
+    font-size: 13px;
+    line-height: 1.6;
+    min-height: 42px;
+    margin-bottom: 20px;
+}
+
+/* Buttons */
+
+.view-btn {
+    display: inline-block;
+    padding: 11px 23px;
+    background: linear-gradient(135deg, #ffad52, #ed7924);
+    border-radius: 9px;
+    color: white !important;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+    box-shadow: 0 5px 15px #f28b3040;
+    transition: .3s;
+}
+
+.view-btn:hover {
+    transform: translateY(-3px);
+    background: #292b35;
+    box-shadow: 0 8px 18px #0002;
+}
+
+/* Footer */
+
+.menu-footer {
+    margin-top: 45px;
+    text-align: center;
+    color: #888;
+    font-size: 14px;
+}
+
+.menu-footer span {
+    color: #ed7924;
+    font-weight: bold;
+}
+
+/* Responsive */
+
+@media (max-width: 950px) {
+    .category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .menu-page {
+        padding: 15px 10px 35px;
+    }
+
+    .chef-banner {
+        padding: 25px 20px;
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .chef-animation {
+        height: 150px;
+    }
+
+    .chef-character {
+        font-size: 85px;
+    }
+
+    .category-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-heading h2 {
+        font-size: 25px;
+    }
+
+    .floating-food {
+        font-size: 22px;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
 </style>
 
-<div class="menu-heading">
-    <h1>Our Food Categories</h1>
-    <p>Choose your favourite category.</p>
-</div>
 
-<div class="category-grid">
+<!-- ==============================
+     MENU PAGE CONTENT
+============================== -->
 
-    <div class="category-card">
-        <img src="https://plus.unsplash.com/premium_photo-1694141251686-16828ed92b3f?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D">
-        <h2>Biryani</h2>
-        <a href="{{ url_for('biryani') }}" class="btn">View Food</a>
+<section class="menu-page">
+
+    <!-- Background bubbles -->
+    <div class="bubble one"></div>
+    <div class="bubble two"></div>
+    <div class="bubble three"></div>
+
+
+    <!-- ANIMATED CHEF BANNER -->
+
+    <div class="chef-banner">
+
+        <div class="chef-info">
+
+            <small>WELCOME TO FOOD CORNER</small>
+
+            <h1>
+                Fresh Food.<br>
+                <span>Happy Moments!</span>
+            </h1>
+
+            <p>
+                Our kitchen is ready to serve you.
+                Explore delicious meals prepared with love
+                and enjoy your favourite food.
+            </p>
+
+        </div>
+
+
+        <!-- Animated chef -->
+        <div class="chef-animation">
+
+            <div class="steam"></div>
+            <div class="steam"></div>
+            <div class="steam"></div>
+
+            <div class="chef-character">
+                👨‍🍳
+            </div>
+
+            <div class="pan">
+                🍳
+            </div>
+
+        </div>
+
+
+        <!-- Floating food -->
+        <div class="floating-food food-a">🍕</div>
+        <div class="floating-food food-b">🍔</div>
+        <div class="floating-food food-c">🍜</div>
+
     </div>
 
-    <div class="category-card">
-        <img src="https://images.unsplash.com/photo-1585032226651-759b368d7246?w=600">
-        <h2>Noodles</h2>
-        <a href="{{ url_for('noodles') }}" class="btn">View Food</a>
+
+    <!-- SECTION TITLE -->
+
+    <div class="section-heading">
+
+        <span>EXPLORE OUR MENU</span>
+
+        <h2>Choose Your Favourite Food</h2>
+
+        <div class="heading-line"></div>
+
+        <p>
+            Delicious choices for every food lover.
+        </p>
+
     </div>
 
-    <div class="category-card">
-        <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600">
-        <h2>Snacks</h2>
-        <a href="{{ url_for('snacks') }}" class="btn">View Food</a>
+
+    <!-- CATEGORY CARDS -->
+
+    <div class="category-grid">
+
+
+        <!-- BIRYANI -->
+
+        <div class="category-card">
+
+            <div class="category-image">
+
+                <img
+                    src="https://plus.unsplash.com/premium_photo-1694141251686-16828ed92b3f?fm=jpg&q=60&w=1200&auto=format&fit=crop"
+                    alt="Biryani"
+                    loading="lazy"
+                >
+
+                <div class="food-icon">🍛</div>
+
+            </div>
+
+            <div class="category-content">
+
+                <h3>Biryani</h3>
+
+                <p>
+                    Aromatic rice, rich spices and delicious flavours.
+                </p>
+
+                <a href="{{ url_for('biryani') }}" class="view-btn">
+                    Explore Food →
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- NOODLES -->
+
+        <div class="category-card">
+
+            <div class="category-image">
+
+                <img
+                    src="https://images.unsplash.com/photo-1585032226651-759b368d7246?w=1200"
+                    alt="Noodles"
+                    loading="lazy"
+                >
+
+                <div class="food-icon">🍜</div>
+
+            </div>
+
+            <div class="category-content">
+
+                <h3>Noodles</h3>
+
+                <p>
+                    Hot and tasty noodles freshly prepared for you.
+                </p>
+
+                <a href="{{ url_for('noodles') }}" class="view-btn">
+                    Explore Food →
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- SNACKS -->
+
+        <div class="category-card">
+
+            <div class="category-image">
+
+                <img
+                    src="https://images.unsplash.com/photo-1601050690597-df0568f70950?w=1200"
+                    alt="Snacks"
+                    loading="lazy"
+                >
+
+                <div class="food-icon">🥪</div>
+
+            </div>
+
+            <div class="category-content">
+
+                <h3>Snacks</h3>
+
+                <p>
+                    Crispy snacks and quick bites for every craving.
+                </p>
+
+                <a href="{{ url_for('snacks') }}" class="view-btn">
+                    Explore Food →
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- STARTERS -->
+
+        <div class="category-card">
+
+            <div class="category-image">
+
+                <img
+                    src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=1200"
+                    alt="Starters"
+                    loading="lazy"
+                >
+
+                <div class="food-icon">🍗</div>
+
+            </div>
+
+            <div class="category-content">
+
+                <h3>Starters</h3>
+
+                <p>
+                    Delicious starters to make your meal special.
+                </p>
+
+                <a href="{{ url_for('starters') }}" class="view-btn">
+                    Explore Food →
+                </a>
+
+            </div>
+
+        </div>
+
+
     </div>
 
-    <div class="category-card">
-        <img src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=600">
-        <h2>Starters</h2>
-        <a href="{{ url_for('starters') }}" class="btn">View Food</a>
+
+    <div class="menu-footer">
+        Made with ❤️ for food lovers at
+        <span>Food Corner</span>
     </div>
 
-</div>
+</section>
 
 {% endblock %}

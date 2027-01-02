@@ -3,66 +3,354 @@
 
 {% block content %}
 
-<div class="container" style="max-width:750px; margin:40px auto; padding:25px;">
+<style>
+.confirm-page {
+    max-width: 780px;
+    margin: 40px auto;
+    padding: 15px;
+    animation: pageEnter .7s ease;
+}
 
-    <h2 class="text-center mb-4">Confirm Your Order</h2>
+@keyframes pageEnter {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+}
 
-    <div class="card shadow-sm p-4">
+.confirm-heading {
+    text-align: center;
+    margin-bottom: 25px;
+}
 
-        <h4>Your Food Items</h4>
+.confirm-heading h2 {
+    font-weight: 800;
+    color: #243044;
+    font-size: 30px;
+}
 
-        {% for item in cart_items %}
+.confirm-heading p {
+    color: #64748b;
+}
 
-        <div class="d-flex justify-content-between border-bottom py-3">
+.confirm-card {
+    position: relative;
+    background: white;
+    border-radius: 22px;
+    padding: 30px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.09);
+    overflow: hidden;
+}
 
-            <span>
-                {{ item.name }} × {{ item.quantity }}
-            </span>
+.confirm-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 6px;
+    width: 100%;
+    background: linear-gradient(90deg, #f97316, #facc15, #22c55e);
+    background-size: 200%;
+    animation: gradientMove 4s linear infinite;
+}
 
-            <strong>
-                ₹{{ "%.2f"|format(item.price * item.quantity) }}
-            </strong>
+@keyframes gradientMove {
+    to { background-position: 200%; }
+}
+
+.food-float {
+    position: absolute;
+    font-size: 25px;
+    pointer-events: none;
+    opacity: .55;
+    animation: floatFood 4s ease-in-out infinite;
+}
+
+.food-float.one { top: 55px; right: 25px; }
+.food-float.two { top: 160px; left: 15px; animation-delay: 1s; }
+.food-float.three { bottom: 110px; right: 20px; animation-delay: 2s; }
+
+@keyframes floatFood {
+    0%, 100% { transform: translateY(0) rotate(-8deg); }
+    50% { transform: translateY(-14px) rotate(10deg); }
+}
+
+.section-heading {
+    color: #263449;
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 15px;
+}
+
+.food-list {
+    background: #f8fafc;
+    border-radius: 15px;
+    padding: 10px 18px;
+}
+
+.food-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 3px;
+    border-bottom: 1px dashed #cbd5e1;
+    animation: itemEnter .5s ease both;
+}
+
+.food-row:last-child {
+    border-bottom: none;
+}
+
+.food-name {
+    color: #334155;
+    font-weight: 600;
+}
+
+.food-price {
+    color: #15803d;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+@keyframes itemEnter {
+    from { opacity: 0; transform: translateX(-12px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.total-box {
+    background: linear-gradient(135deg, #ecfdf5, #f0fdf4);
+    border: 1px solid #bbf7d0;
+    padding: 18px;
+    border-radius: 14px;
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.total-box h4 {
+    margin: 0;
+    font-weight: 800;
+}
+
+.total-amount {
+    color: #15803d;
+}
+
+.confirm-divider {
+    border: none;
+    border-top: 1px dashed #cbd5e1;
+    margin: 25px 0;
+}
+
+.form-label-custom {
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 9px;
+}
+
+.mobile-input {
+    border: 2px solid #e2e8f0;
+    border-radius: 11px;
+    padding: 13px;
+    transition: .3s;
+}
+
+.mobile-input:focus {
+    border-color: #16a34a;
+    box-shadow: 0 0 0 4px rgba(22,163,74,.10);
+}
+
+.payment-box {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 12px;
+    transition: .3s;
+}
+
+.payment-box:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(249,115,22,.10);
+}
+
+.payment-icon {
+    font-size: 30px;
+    margin-right: 10px;
+}
+
+.payment-title {
+    color: #9a3412;
+    font-weight: 800;
+}
+
+.payment-description {
+    color: #78716c;
+    font-size: 13px;
+    margin: 5px 0 0 43px;
+}
+
+.confirm-button {
+    position: relative;
+    overflow: hidden;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    color: white;
+    font-size: 17px;
+    font-weight: 800;
+    padding: 15px;
+    margin-top: 25px;
+    transition: .3s ease;
+    box-shadow: 0 7px 18px rgba(22,163,74,.22);
+}
+
+.confirm-button:hover {
+    transform: translateY(-3px);
+    background: linear-gradient(135deg, #15803d, #166534);
+    box-shadow: 0 10px 22px rgba(22,163,74,.3);
+}
+
+.confirm-button:active {
+    transform: scale(.98);
+}
+
+.button-shine {
+    position: absolute;
+    top: -50%;
+    left: -100%;
+    width: 50%;
+    height: 200%;
+    background: rgba(255,255,255,.18);
+    transform: rotate(25deg);
+    animation: buttonShine 4s infinite;
+    pointer-events: none;
+}
+
+@keyframes buttonShine {
+    100% { left: 150%; }
+}
+
+@media (max-width: 500px) {
+    .confirm-card { padding: 25px 17px; }
+    .confirm-heading h2 { font-size: 25px; }
+    .total-box h4 { font-size: 18px; }
+    .food-float { font-size: 19px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+</style>
+
+<div class="confirm-page">
+
+    <div class="confirm-heading">
+        <h2>🛒 Confirm Your Order</h2>
+        <p>One last step before your delicious food is ready!</p>
+    </div>
+
+    <div class="confirm-card">
+
+        <span class="food-float one">🍕</span>
+        <span class="food-float two">🍟</span>
+        <span class="food-float three">🍔</span>
+
+        <h4 class="section-heading">
+            🍽️ Your Food Items
+        </h4>
+
+        <div class="food-list">
+
+            {% for item in cart_items %}
+
+            <div class="food-row">
+
+                <span class="food-name">
+                    {{ item.name }} × {{ item.quantity }}
+                </span>
+
+                <strong class="food-price">
+                    ₹{{ "%.2f"|format(item.price * item.quantity) }}
+                </strong>
+
+            </div>
+
+            {% endfor %}
 
         </div>
 
-        {% endfor %}
-
-        <div class="d-flex justify-content-between mt-4">
+        <div class="total-box">
 
             <h4>Total Amount</h4>
 
-            <h4 class="text-success">
+            <h4 class="total-amount">
                 ₹{{ "%.2f"|format(total) }}
             </h4>
 
         </div>
 
-        <hr>
+        <hr class="confirm-divider">
 
-        <form method="POST" action="{{ url_for('confirm_order') }}">
+        <form method="POST"
+              action="{{ url_for('confirm_order') }}"
+              id="confirmOrderForm">
 
-            <div class="mb-3">
+            <div class="mb-4">
 
-                <label class="form-label">
-                    Mobile Number
+                <label class="form-label-custom">
+                    📱 Mobile Number
                 </label>
 
                 <input
                     type="tel"
                     name="phone_number"
+                    id="phoneNumber"
                     value="{{ user.phone_number }}"
-                    class="form-control"
+                    class="form-control mobile-input"
                     pattern="[6-9][0-9]{9}"
                     maxlength="10"
-                    placeholder="Enter mobile number"
+                    minlength="10"
+                    inputmode="numeric"
+                    placeholder="Enter 10-digit mobile number"
+                    title="Enter a valid 10-digit Indian mobile number"
                     required
                 >
 
+                <small id="phoneMessage" class="text-muted">
+                    Enter your 10-digit mobile number.
+                </small>
+
             </div>
 
-            <h5 class="mt-4">Payment Method</h5>
+            <h5 class="section-heading">
+                💳 Payment Method
+            </h5>
 
-            <div class="border rounded p-3 mb-3">
+            <div class="payment-box">
+
+                <div class="d-flex align-items-center">
+
+                    <span class="payment-icon">💵</span>
+
+                    <div>
+                        <div class="payment-title">
+                            Cash at Canteen
+                        </div>
+                        <small class="text-muted">
+                            Cash on collection
+                        </small>
+                    </div>
+
+                </div>
+
+                <p class="payment-description">
+                    Pay the amount when collecting your food order.
+                </p>
 
                 <input
                     type="radio"
@@ -71,23 +359,20 @@
                     value="COD"
                     checked
                     disabled
+                    hidden
                 >
-
-                <label for="cod">
-                    <strong>Cash at Canteen</strong>
-                </label>
-
-                <p class="text-muted mb-0">
-                    Pay the amount when collecting your food order.
-                </p>
 
             </div>
 
             <button
                 type="submit"
-                class="btn btn-success w-100 py-3"
+                class="btn confirm-button w-100"
+                id="confirmButton"
             >
-                Confirm Order
+                <span class="button-shine"></span>
+                <span style="position:relative; z-index:2;">
+                    ✓ Confirm Order
+                </span>
             </button>
 
         </form>
@@ -95,5 +380,40 @@
     </div>
 
 </div>
+
+<script>
+const phoneInput = document.getElementById("phoneNumber");
+const phoneMessage = document.getElementById("phoneMessage");
+const confirmForm = document.getElementById("confirmOrderForm");
+
+phoneInput.addEventListener("input", function () {
+
+    this.value = this.value.replace(/\D/g, "").slice(0, 10);
+
+    if (/^[6-9][0-9]{9}$/.test(this.value)) {
+        phoneMessage.textContent = "✓ Valid mobile number";
+        phoneMessage.style.color = "#16a34a";
+        phoneInput.style.borderColor = "#16a34a";
+    } else {
+        phoneMessage.textContent = "Enter a valid 10-digit mobile number.";
+        phoneMessage.style.color = "#dc2626";
+        phoneInput.style.borderColor = "#e2e8f0";
+    }
+
+});
+
+confirmForm.addEventListener("submit", function (event) {
+
+    if (!/^[6-9][0-9]{9}$/.test(phoneInput.value)) {
+        event.preventDefault();
+
+        phoneMessage.textContent = "Please enter a valid 10-digit mobile number.";
+        phoneMessage.style.color = "#dc2626";
+
+        phoneInput.focus();
+    }
+
+});
+</script>
 
 {% endblock %}

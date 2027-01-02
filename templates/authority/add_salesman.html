@@ -3,98 +3,454 @@
 
 {% block content %}
 
-<div class="container">
-    <h2>Add New Salesman</h2>
-
-    <form method="POST">
-
-        <label>Salesman Name</label>
-        <input
-            type="text"
-            name="username"
-            placeholder="Enter full name"
-            required
-        >
-
-        <label>Email</label>
-        <input
-            type="email"
-            name="email"
-            placeholder="Enter email"
-            required
-        >
-
-        <label>Mobile Number</label>
-        <input
-            type="tel"
-            name="phone_number"
-            placeholder="Enter mobile number"
-            pattern="[6-9][0-9]{9}"
-            maxlength="10"
-            required
-        >
-
-        <label>Password</label>
-        <input
-            type="password"
-            name="password"
-            placeholder="Create password"
-            minlength="8"
-            required
-        >
-
-        <button type="submit">Create Salesman</button>
-
-        <a href="{{ url_for('authority_dashboard') }}">
-            Back to Dashboard
-        </a>
-
-    </form>
-</div>
-
 <style>
-.container {
-    max-width: 500px;
-    margin: 30px auto;
-    padding: 25px;
-    background: white;
-    border-radius: 10px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+.salesman-wrapper {
+    min-height: 75vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 35px 15px;
+    position: relative;
+    overflow: hidden;
 }
 
-.container h2 {
+.salesman-wrapper::before,
+.salesman-wrapper::after {
+    position: absolute;
+    font-size: 65px;
+    opacity: 0.13;
+    animation: foodFloat 5s infinite ease-in-out;
+    pointer-events: none;
+}
+
+.salesman-wrapper::before {
+    content: "🍔";
+    top: 10%;
+    left: 9%;
+}
+
+.salesman-wrapper::after {
+    content: "🍟";
+    bottom: 10%;
+    right: 9%;
+    animation-delay: 2s;
+}
+
+@keyframes foodFloat {
+    50% {
+        transform: translateY(-30px) rotate(15deg);
+    }
+}
+
+.salesman-card {
+    width: 100%;
+    max-width: 500px;
+    padding: 32px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 12px 35px #0002;
+    position: relative;
+    z-index: 1;
+    animation: cardEnter 0.7s ease;
+}
+
+@keyframes cardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.salesman-logo {
     text-align: center;
+    font-size: 55px;
+    animation: chefMove 2s infinite ease-in-out;
+}
+
+@keyframes chefMove {
+    50% {
+        transform: translateY(-10px) rotate(5deg);
+    }
+}
+
+.salesman-card h2 {
+    text-align: center;
+    color: #202b38;
+    margin: 12px 0 7px;
+    font-size: 27px;
+}
+
+.salesman-subtitle {
+    text-align: center;
+    color: #888;
+    font-size: 14px;
     margin-bottom: 25px;
 }
 
-.container label {
+.salesman-group {
+    margin-bottom: 17px;
+}
+
+.salesman-group label {
     display: block;
-    font-weight: bold;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 7px;
+    font-size: 14px;
 }
 
-.container input {
+.salesman-group input {
     width: 100%;
-    padding: 12px;
-    margin: 8px 0 18px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
+    box-sizing: border-box;
+    padding: 13px;
+    border: 1.5px solid #ddd;
+    border-radius: 9px;
+    outline: none;
+    background: #fafafa;
+    transition: 0.3s;
 }
 
-.container button {
-    width: 100%;
-    padding: 12px;
-    background: #198754;
-    color: white;
+.salesman-group input:focus {
+    border-color: #e87520;
+    background: white;
+    box-shadow: 0 0 0 4px #e875201c;
+}
+
+.salesman-group input.invalid {
+    border-color: #dc3545;
+    background: #fff8f8;
+}
+
+.salesman-group input.valid {
+    border-color: #209c55;
+}
+
+.field-error {
+    display: none;
+    font-size: 12px;
+    color: #dc3545;
+    margin-top: 5px;
+}
+
+.field-error.show {
+    display: block;
+}
+
+.button-area {
+    height: 90px;
+    position: relative;
+    margin-top: 12px;
+}
+
+.create-btn {
+    position: absolute;
+    width: 190px;
+    left: 50%;
+    top: 15px;
+    transform: translateX(-50%);
+    padding: 14px;
     border: none;
-    border-radius: 5px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #198754, #32bd70);
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
     cursor: pointer;
+    box-shadow: 0 6px 18px #19875435;
+    transition: left 0.12s ease, top 0.12s ease,
+                background 0.3s, transform 0.12s ease;
 }
 
-.container a {
+.create-btn.ready {
+    position: relative;
+    width: 100%;
+    left: 0;
+    top: 0;
+    transform: none;
+}
+
+.create-btn.ready:hover {
+    background: #146c43;
+}
+
+.form-message {
+    text-align: center;
+    font-size: 13px;
+    color: #dc3545;
+    min-height: 18px;
+}
+
+.back-link {
     display: block;
     text-align: center;
-    margin-top: 18px;
+    margin-top: 15px;
+    color: #e87520;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.back-link:hover {
+    color: #202b38;
+    text-decoration: underline;
+}
+
+@media(max-width: 480px) {
+    .salesman-card {
+        padding: 24px 18px;
+    }
+
+    .salesman-card h2 {
+        font-size: 23px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    .salesman-logo,
+    .salesman-wrapper::before,
+    .salesman-wrapper::after,
+    .salesman-card {
+        animation: none;
+    }
 }
 </style>
+
+<div class="salesman-wrapper">
+
+    <div class="salesman-card">
+
+        <div class="salesman-logo">👨‍💼</div>
+
+        <h2>Add New Salesman</h2>
+
+        <p class="salesman-subtitle">
+            Create a new Food Corner salesman account
+        </p>
+
+        <form method="POST" id="salesmanForm" novalidate>
+
+            <div class="salesman-group">
+
+                <label>Salesman Name</label>
+
+                <input
+                    type="text"
+                    name="username"
+                    placeholder="Enter full name"
+                    required
+                >
+
+                <div class="field-error">
+                    Please enter the salesman's name.
+                </div>
+
+            </div>
+
+            <div class="salesman-group">
+
+                <label>Email</label>
+
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Enter email"
+                    required
+                >
+
+                <div class="field-error">
+                    Please enter a valid email address.
+                </div>
+
+            </div>
+
+            <div class="salesman-group">
+
+                <label>Mobile Number</label>
+
+                <input
+                    type="tel"
+                    name="phone_number"
+                    placeholder="Enter 10-digit mobile number"
+                    pattern="[6-9][0-9]{9}"
+                    maxlength="10"
+                    required
+                >
+
+                <div class="field-error">
+                    Enter a valid 10-digit mobile number.
+                </div>
+
+            </div>
+
+            <div class="salesman-group">
+
+                <label>Password</label>
+
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Create password (minimum 8 characters)"
+                    minlength="8"
+                    required
+                >
+
+                <div class="field-error">
+                    Password must contain at least 8 characters.
+                </div>
+
+            </div>
+
+            <p class="form-message" id="formMessage"></p>
+
+            <div class="button-area" id="buttonArea">
+
+                <button type="submit"
+                        class="create-btn"
+                        id="createBtn">
+
+                    Create Salesman →
+
+                </button>
+
+            </div>
+
+            <a href="{{ url_for('authority_dashboard') }}"
+               class="back-link">
+                ← Back to Dashboard
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+const salesmanForm = document.getElementById("salesmanForm");
+const createBtn = document.getElementById("createBtn");
+const buttonArea = document.getElementById("buttonArea");
+const formMessage = document.getElementById("formMessage");
+
+const fields = Array.from(
+    salesmanForm.querySelectorAll("input[required]")
+);
+
+function validateField(field) {
+
+    const valid =
+        field.checkValidity() &&
+        field.value.trim() !== "";
+
+    field.classList.toggle("valid", valid);
+    field.classList.toggle("invalid", !valid);
+
+    const error = field.parentElement.querySelector(".field-error");
+
+    if (error) {
+        error.classList.toggle("show", !valid);
+    }
+
+    return valid;
+}
+
+function allFieldsValid() {
+    return fields.every(field => validateField(field));
+}
+
+function checkForm() {
+
+    const valid = allFieldsValid();
+
+    createBtn.classList.toggle("ready", valid);
+
+    if (valid) {
+        formMessage.style.color = "#209c55";
+        formMessage.textContent =
+            "✓ All details completed. Ready to create account!";
+
+        createBtn.style.left = "0";
+        createBtn.style.top = "0";
+        createBtn.style.transform = "none";
+
+    } else {
+        formMessage.style.color = "#dc3545";
+        formMessage.textContent = "";
+    }
+}
+
+// Run away from cursor when fields are incomplete
+function escapeButton(event) {
+
+    if (allFieldsValid()) return;
+
+    const area = buttonArea.getBoundingClientRect();
+
+    const maxX = buttonArea.clientWidth - createBtn.offsetWidth;
+    const maxY = buttonArea.clientHeight - createBtn.offsetHeight;
+
+    let x = 0;
+    let y = 0;
+
+    for (let i = 0; i < 50; i++) {
+
+        x = Math.random() * Math.max(0, maxX);
+        y = Math.random() * Math.max(0, maxY);
+
+        const centerX = area.left + x + createBtn.offsetWidth / 2;
+        const centerY = area.top + y + createBtn.offsetHeight / 2;
+
+        const distance = Math.hypot(
+            event.clientX - centerX,
+            event.clientY - centerY
+        );
+
+        if (distance > 130) break;
+    }
+
+    createBtn.style.left = x + "px";
+    createBtn.style.top = y + "px";
+    createBtn.style.transform = "none";
+
+    formMessage.style.color = "#dc3545";
+    formMessage.textContent =
+        "😜 Complete all fields before creating the account!";
+}
+
+createBtn.addEventListener("mouseenter", escapeButton);
+
+fields.forEach(field => {
+
+    field.addEventListener("input", function() {
+        validateField(field);
+        checkForm();
+    });
+
+});
+
+// Prevent incomplete form submission
+salesmanForm.addEventListener("submit", function(event) {
+
+    if (!allFieldsValid()) {
+        event.preventDefault();
+
+        formMessage.style.color = "#dc3545";
+        formMessage.textContent =
+            "⚠ Please complete all required fields.";
+
+        const firstInvalid = fields.find(
+            field => !field.checkValidity() ||
+                     field.value.trim() === ""
+        );
+
+        if (firstInvalid) firstInvalid.focus();
+    }
+
+});
+
+</script>
 
 {% endblock %}

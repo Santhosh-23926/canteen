@@ -35,9 +35,11 @@
     display: inline-block;
     padding: 12px 20px;
     text-decoration: none;
+    border: none;
     border-radius: 7px;
     font-weight: bold;
     color: white;
+    cursor: pointer;
     transition: 0.3s;
 }
 
@@ -61,7 +63,7 @@
     transform: translateY(-2px);
 }
 
-/* EXISTING STATISTICS */
+/* STATISTICS */
 
 .stats {
     display: grid;
@@ -275,9 +277,53 @@
     color: #084298;
 }
 
+.ready {
+    background: #d1e7dd;
+    color: #146c43;
+}
+
 .collected {
     background: #d1e7dd;
     color: #0f5132;
+}
+
+/* ORDER READY AND SMS BUTTONS */
+
+.order-action-section {
+    margin-top: 20px;
+    padding: 18px;
+    background: #f8f9fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+.order-action-section h4 {
+    margin-bottom: 8px;
+}
+
+.order-action-section p {
+    color: #666;
+    margin-bottom: 12px;
+}
+
+.ready-btn {
+    background: #198754;
+    color: white;
+}
+
+.ready-btn:hover {
+    background: #146c43;
+    transform: translateY(-2px);
+}
+
+.sms-btn {
+    background: #0d6efd;
+    color: white;
+}
+
+.sms-btn:hover {
+    background: #084298;
+    transform: translateY(-2px);
 }
 
 .payment-info {
@@ -345,13 +391,11 @@
     <div class="dashboard-header">
 
         <div>
-
             <h1>Authority Dashboard</h1>
 
             <p>
                 Welcome, {{ session.get('username') }}
             </p>
-
         </div>
 
         <div class="dashboard-actions">
@@ -360,18 +404,14 @@
 
                 <a href="{{ url_for('add_salesman') }}"
                    class="dashboard-btn add-salesman-btn">
-
                     + Add New Salesman
-
                 </a>
 
             {% endif %}
 
             <a href="{{ url_for('collect_order') }}"
                class="dashboard-btn collect-btn">
-
                 Collect Customer Order
-
             </a>
 
         </div>
@@ -384,37 +424,23 @@
     <div class="stats">
 
         <div class="stat-card">
-
             <h3>Total Orders</h3>
-
             <p>{{ orders|length }}</p>
-
         </div>
 
         <div class="stat-card">
-
             <h3>Total Sales</h3>
-
-            <p>
-                ₹{{ "%.2f"|format(total_sales) }}
-            </p>
-
+            <p>₹{{ "%.2f"|format(total_sales) }}</p>
         </div>
 
         <div class="stat-card">
-
             <h3>Items Sold</h3>
-
             <p>{{ total_items_sold }}</p>
-
         </div>
 
         <div class="stat-card">
-
             <h3>Pending Payments</h3>
-
             <p>{{ pending_orders }}</p>
-
         </div>
 
     </div>
@@ -429,20 +455,16 @@
         <div class="analytics-header">
 
             <div>
-
                 <h2>Business Analytics Dashboard</h2>
 
                 <p>
                     Monitor your canteen's live business performance.
                 </p>
-
             </div>
 
             <a href="{{ url_for('export_analytics') }}"
                class="dashboard-btn export-btn">
-
                 Download Excel Report
-
             </a>
 
         </div>
@@ -453,27 +475,18 @@
         <div class="analytics-grid">
 
             <div class="analytics-stat">
-
                 <h4>Today's Revenue</h4>
-
                 <p id="liveRevenue">₹0.00</p>
-
             </div>
 
             <div class="analytics-stat">
-
                 <h4>Today's Orders</h4>
-
                 <p id="liveOrders">0</p>
-
             </div>
 
             <div class="analytics-stat">
-
                 <h4>Pending Payments</h4>
-
                 <p id="livePending">0</p>
-
             </div>
 
         </div>
@@ -486,18 +499,14 @@
             <h3>Top 5 Best-Selling Products</h3>
 
             <p class="refresh-info">
-
                 Food items ranked according to quantity sold today
                 in successfully paid orders.
-
             </p>
 
             <div id="topProducts">
 
                 <p class="analytics-empty">
-
                     Loading product analytics...
-
                 </p>
 
             </div>
@@ -505,12 +514,8 @@
         </div>
 
 
-        <!-- LAST UPDATED -->
-
         <p class="refresh-info" id="analyticsUpdated">
-
             Waiting for analytics...
-
         </p>
 
     </div>
@@ -528,6 +533,8 @@
 
         <div class="order-card">
 
+            <!-- ORDER HEADER -->
+
             <div class="order-header">
 
                 <h3>Order #{{ order.id }}</h3>
@@ -535,6 +542,8 @@
                 <span class="status
                     {% if order.order_status == 'collected' %}
                         collected
+                    {% elif order.order_status == 'ready' %}
+                        ready
                     {% else %}
                         confirmed
                     {% endif %}
@@ -545,6 +554,64 @@
                 </span>
 
             </div>
+
+
+            <!-- MARK ORDER READY / SEND SMS -->
+
+            {% if order.order_status != 'ready'
+                  and order.order_status != 'collected' %}
+
+                <div class="order-action-section">
+
+                    <h4>🍽️ Order Preparation</h4>
+
+                    <p>
+                        Click this button after the customer's food
+                        is completely prepared.
+                    </p>
+
+                    <form method="POST"
+                          action="{{ url_for('mark_order_ready', order_id=order.id) }}"
+                          onsubmit="return confirm('Mark this order as READY?');">
+
+                        <button type="submit"
+                                class="dashboard-btn ready-btn">
+
+                            🍽️ Mark as Ready
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% elif order.order_status == 'ready' %}
+
+                <div class="order-action-section">
+
+                    <h4>✅ Food is Ready!</h4>
+
+                    <p>
+                        The food is prepared. Send an SMS notification
+                        to the customer's registered order mobile number.
+                    </p>
+
+                    <form method="POST"
+                          action="{{ url_for('send_ready_sms', order_id=order.id) }}"
+                          onsubmit="return confirm('Send food ready SMS to the customer?');">
+
+                        <button type="submit"
+                                class="dashboard-btn sms-btn">
+
+                            📩 Send Ready SMS
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% endif %}
 
 
             <!-- CUSTOMER DETAILS -->
@@ -567,23 +634,16 @@
             </p>
 
             <p>
-
                 <strong>Order Mobile Number:</strong>
-
                 {{ order.phone_number or order.user.phone_number }}
-
             </p>
 
             <p>
-
                 <strong>Order Date:</strong>
 
                 {% if order.created_at %}
-
                     {{ order.created_at.strftime("%d-%m-%Y %I:%M %p") }}
-
                 {% endif %}
-
             </p>
 
 
@@ -594,16 +654,12 @@
             {% if order.pickup_code %}
 
                 <div class="pickup-code">
-
                     {{ order.pickup_code }}
-
                 </div>
 
             {% else %}
 
-                <p>
-                    Pickup code not available for this order.
-                </p>
+                <p>Pickup code not available for this order.</p>
 
             {% endif %}
 
@@ -617,19 +673,12 @@
             <table>
 
                 <thead>
-
                     <tr>
-
                         <th>Food</th>
-
                         <th>Quantity</th>
-
                         <th>Price</th>
-
                         <th>Subtotal</th>
-
                     </tr>
-
                 </thead>
 
                 <tbody>
@@ -677,15 +726,11 @@
                 {% if order.payment %}
 
                     <p>
-
                         <strong>Payment Method:</strong>
-
                         {{ order.payment.payment_method|upper }}
-
                     </p>
 
                     <p>
-
                         <strong>Payment Status:</strong>
 
                         {% if order.payment.payment_status == 'paid' %}
@@ -707,20 +752,16 @@
                     {% if order.payment.paid_at %}
 
                         <p>
-
                             <strong>Paid At:</strong>
 
                             {{ order.payment.paid_at.strftime("%d-%m-%Y %I:%M %p") }}
-
                         </p>
 
                     {% endif %}
 
                 {% else %}
 
-                    <p>
-                        Payment information not available.
-                    </p>
+                    <p>Payment information not available.</p>
 
                 {% endif %}
 
@@ -802,11 +843,7 @@ async function loadOwnerAnalytics() {
         );
 
         if (!response.ok) {
-
-            throw new Error(
-                "Unable to load analytics"
-            );
-
+            throw new Error("Unable to load analytics");
         }
 
         const data = await response.json();
@@ -849,9 +886,7 @@ async function loadOwnerAnalytics() {
 
             container.appendChild(empty);
 
-        }
-
-        else {
+        } else {
 
             const maxQuantity = Math.max(
                 ...data.top_items.map(
@@ -909,18 +944,16 @@ async function loadOwnerAnalytics() {
 
                 bar.appendChild(fill);
 
-
                 row.appendChild(details);
 
                 row.appendChild(bar);
-
 
                 container.appendChild(row);
 
             });
 
         }
- 
+
 
         document.getElementById("analyticsUpdated").textContent =
 
@@ -928,9 +961,7 @@ async function loadOwnerAnalytics() {
             " | Auto refresh: 15 seconds";
 
 
-    }
-
-    catch (error) {
+    } catch (error) {
 
         console.error("Analytics error:", error);
 
@@ -941,14 +972,14 @@ async function loadOwnerAnalytics() {
     }
 
 }
- 
-loadOwnerAnalytics();
-setInterval(loadOwnerAnalytics, 15000);
 
+
+loadOwnerAnalytics();
+
+setInterval(loadOwnerAnalytics, 15000);
 
 </script>
 
 {% endif %}
-
 
 {% endblock %}

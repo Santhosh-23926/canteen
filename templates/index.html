@@ -4,10 +4,110 @@
 {% block content %}
 
 <style>
+/* Main Intro Screen */
+.intro-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: linear-gradient(135deg, #17202a, #34495e);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+.intro-screen.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.chef {
+    font-size: 110px;
+    animation: chefMove 1.5s infinite alternate ease-in-out;
+}
+
+@keyframes chefMove {
+    0% {
+        transform: translateY(0) rotate(-5deg);
+    }
+    100% {
+        transform: translateY(-20px) rotate(5deg);
+    }
+}
+
+.cooking-text {
+    font-size: 20px;
+    margin-top: 15px;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: 0.4; }
+}
+
+.food-animation {
+    font-size: 45px;
+    margin-top: 20px;
+    animation: foodMove 2s infinite;
+}
+
+@keyframes foodMove {
+    0% { transform: translateX(-50px); }
+    50% { transform: translateX(50px); }
+    100% { transform: translateX(-50px); }
+}
+
+.intro-screen h1 {
+    margin-top: 25px;
+    font-size: 35px;
+    color: #ffb347;
+    text-align: center;
+}
+
+.loading-bar {
+    width: 220px;
+    height: 6px;
+    background: #ffffff40;
+    border-radius: 20px;
+    margin-top: 25px;
+    overflow: hidden;
+}
+
+.loading-progress {
+    width: 0%;
+    height: 100%;
+    background: #ff9f43;
+    animation: loading 4s linear forwards;
+}
+
+@keyframes loading {
+    to { width: 100%; }
+}
+
+.skip-btn {
+    margin-top: 25px;
+    padding: 10px 25px;
+    border: 1px solid white;
+    border-radius: 25px;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+}
+
+.skip-btn:hover {
+    background: white;
+    color: #17202a;
+}
+
+/* Homepage Hero */
 .hero {
     min-height: 400px;
-    background: linear-gradient(90deg, #202b38dd, #202b3844),
-                url("https://images.unsplash.com/photo-1547592180-85f173990554?w=1400");
+    background:
+        linear-gradient(90deg, #202b38dd, #202b3844),
+        url("https://images.unsplash.com/photo-1547592180-85f173990554?w=1400");
     background-size: cover;
     background-position: center;
     border-radius: 15px;
@@ -29,20 +129,83 @@
     font-size: 18px;
     line-height: 1.6;
 }
+
+@media (max-width: 600px) {
+    .hero {
+        padding: 25px;
+    }
+
+    .hero h1 {
+        font-size: 32px;
+    }
+
+    .intro-screen h1 {
+        font-size: 27px;
+    }
+}
 </style>
 
+
+<!-- CHEF INTRO ANIMATION -->
+<div class="intro-screen" id="introScreen">
+
+    <div class="chef">👨‍🍳</div>
+
+    <h1>Food Corner</h1>
+
+    <div class="cooking-text">
+        Preparing delicious food for you...
+    </div>
+
+    <div class="food-animation">
+        🍳 🍔 🍕
+    </div>
+
+    <div class="loading-bar">
+        <div class="loading-progress"></div>
+    </div>
+
+    <button class="skip-btn" onclick="closeIntro()">
+        Skip Intro
+    </button>
+
+</div>
+
+
+<!-- HOMEPAGE -->
 <section class="hero">
+
     <div class="hero-content">
-        <h1>Welcome to santhosh Food Corner</h1>
+
+        <h1>Welcome to Santhosh Food Corner</h1>
+
         <p>
-            Enjoy delicious food, explore our menu and order your
-            favourite meals from our canteen.
+            Enjoy delicious food, explore our menu and
+            order your favourite meals from our canteen.
         </p>
 
         <a href="{{ url_for('menu') }}" class="btn">
             Explore Menu
         </a>
+
     </div>
+
 </section>
+
+
+<script>
+function closeIntro() {
+    const intro = document.getElementById("introScreen");
+
+    if (intro) {
+        intro.classList.add("hide");
+    }
+}
+
+// Automatically close intro after 4 seconds
+window.addEventListener("load", function () {
+    setTimeout(closeIntro, 4000);
+});
+</script>
 
 {% endblock %}

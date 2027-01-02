@@ -4,74 +4,433 @@
 {% block content %}
 
 <style>
+.signup-wrapper {
+    min-height: 75vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 35px 15px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Animated background bubbles */
+.signup-wrapper::before,
+.signup-wrapper::after {
+    content: "🍕";
+    position: absolute;
+    font-size: 65px;
+    opacity: 0.12;
+    animation: floatFood 6s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.signup-wrapper::before {
+    top: 8%;
+    left: 10%;
+}
+
+.signup-wrapper::after {
+    content: "🍔";
+    right: 10%;
+    bottom: 8%;
+    animation-delay: 2s;
+}
+
+@keyframes floatFood {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-30px) rotate(15deg); }
+}
+
 .auth-container {
-    max-width: 450px;
-    margin: 25px auto;
-    padding: 30px;
+    width: 100%;
+    max-width: 460px;
+    padding: 32px;
     background: white;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px #0002;
+    border-radius: 20px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.13);
+    position: relative;
+    z-index: 1;
+    animation: cardEnter 0.7s ease;
+}
+
+@keyframes cardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(35px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.signup-icon {
+    text-align: center;
+    font-size: 48px;
+    animation: chefMove 2s infinite ease-in-out;
+}
+
+@keyframes chefMove {
+    0%, 100% { transform: rotate(-5deg) translateY(0); }
+    50% { transform: rotate(5deg) translateY(-8px); }
 }
 
 .auth-container h2 {
     text-align: center;
+    color: #202b38;
+    font-size: 27px;
+    margin: 10px 0 5px;
 }
 
-.auth-container button {
+.subtitle {
+    text-align: center;
+    color: #888;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    color: #333;
+    font-weight: 600;
+    margin-bottom: 7px;
+    font-size: 14px;
+}
+
+.form-group input {
     width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid #ddd;
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+    transition: 0.3s;
+    box-sizing: border-box;
+    background: #fafafa;
+}
+
+.form-group input:focus {
+    border-color: #f07820;
+    background: white;
+    box-shadow: 0 0 0 4px #f078201c;
+}
+
+.form-group input.invalid {
+    border-color: #dc3545;
+    background: #fff8f8;
+}
+
+.form-group input.valid {
+    border-color: #28a745;
+}
+
+.field-error {
+    display: none;
+    color: #dc3545;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.field-error.show {
+    display: block;
+}
+
+.server-error {
+    background: #ffe8e8;
+    color: #c62828;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.button-area {
+    width: 100%;
+    min-height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    margin-top: 12px;
+}
+
+.register-btn {
+    width: 100%;
+    max-width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f07820, #ff9d3d);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 18px #f0782040;
+    transition: transform 0.25s ease, background 0.3s;
+}
+
+.register-btn:hover {
+    background: linear-gradient(135deg, #202b38, #34495e);
+}
+
+.register-btn.moving {
+    transform: translateX(45px) rotate(2deg);
+}
+
+.register-btn.ready {
+    background: linear-gradient(135deg, #209c55, #32bd70);
+}
+
+.register-btn:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.form-message {
+    text-align: center;
+    font-size: 13px;
+    color: #dc3545;
+    min-height: 18px;
+    margin: 5px 0;
+}
+
+.login-text {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+    color: #666;
+}
+
+.login-text a {
+    color: #f07820;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.login-text a:hover {
+    text-decoration: underline;
+}
+
+@media(max-width: 480px) {
+    .auth-container {
+        padding: 23px 18px;
+    }
+
+    .auth-container h2 {
+        font-size: 24px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    .signup-wrapper::before,
+    .signup-wrapper::after,
+    .signup-icon,
+    .auth-container {
+        animation: none;
+    }
 }
 </style>
 
-<div class="auth-container">
+<div class="signup-wrapper">
 
-    <h2>Create Account</h2>
+    <div class="auth-container">
 
-    {% if error %}
-        <p style="color:red;">{{ error }}</p>
-    {% endif %}
+        <div class="signup-icon">👨‍🍳</div>
 
-    <form method="POST" action="{{ url_for('signup') }}">
+        <h2>Create Account</h2>
 
-        <label>Username</label>
-        <input type="text"
-               name="username"
-               placeholder="Enter username"
-               required>
+        <p class="subtitle">
+            Join Food Corner and enjoy delicious food!
+        </p>
 
-        <label>Email</label>
-        <input type="email"
-               name="email"
-               placeholder="Enter email"
-               required>
+        {% if error %}
+            <div class="server-error">{{ error }}</div>
+        {% endif %}
 
-        <label>Phone Number</label>
-        <input type="tel"
-               name="phone_number"
-               placeholder="Enter phone number"
-               maxlength="15"
-               required>
+        <form id="signupForm"
+              method="POST"
+              action="{{ url_for('signup') }}"
+              novalidate>
 
-        <label>Password</label>
-        <input type="password"
-               name="password"
-               placeholder="Enter password"
-               required>
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text"
+                       name="username"
+                       placeholder="Enter username"
+                       required
+                       autocomplete="username">
+                <div class="field-error">Please enter your username.</div>
+            </div>
 
-        <label>Confirm Password</label>
-        <input type="password"
-               name="confirm_password"
-               placeholder="Confirm password"
-               required>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email"
+                       name="email"
+                       placeholder="Enter email address"
+                       required
+                       autocomplete="email">
+                <div class="field-error">Enter a valid email address.</div>
+            </div>
 
-        <button type="submit">Register</button>
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel"
+                       name="phone_number"
+                       placeholder="Enter phone number"
+                       maxlength="15"
+                       required
+                       autocomplete="tel">
+                <div class="field-error">Please enter your phone number.</div>
+            </div>
 
-    </form>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password"
+                       name="password"
+                       placeholder="Create password"
+                       required
+                       autocomplete="new-password">
+                <div class="field-error">Please enter your password.</div>
+            </div>
 
-    <p>
-        Already have an account?
-        <a href="{{ url_for('login') }}">Login</a>
-    </p>
+            <div class="form-group">
+                <label>Confirm Password</label>
+                <input type="password"
+                       name="confirm_password"
+                       placeholder="Confirm password"
+                       required
+                       autocomplete="new-password">
+                <div class="field-error">Passwords do not match.</div>
+            </div>
+
+            <p class="form-message" id="formMessage" aria-live="polite"></p>
+
+            <div class="button-area">
+                <button type="button"
+                        class="register-btn"
+                        id="registerBtn">
+                    Create Account →
+                </button>
+            </div>
+
+        </form>
+
+        <p class="login-text">
+            Already have an account?
+            <a href="{{ url_for('login') }}">Login Here</a>
+        </p>
+
+    </div>
 
 </div>
+
+<script>
+const form = document.getElementById("signupForm");
+const registerBtn = document.getElementById("registerBtn");
+const formMessage = document.getElementById("formMessage");
+
+const fields = Array.from(
+    form.querySelectorAll("input[required]")
+);
+
+let moveCount = 0;
+
+function validateField(field) {
+    const error = field.parentElement.querySelector(".field-error");
+    let valid = field.checkValidity() && field.value.trim() !== "";
+
+    if (field.name === "confirm_password") {
+        const password = form.elements.password.value;
+        valid = valid && field.value === password;
+    }
+
+    field.classList.toggle("invalid", !valid);
+    field.classList.toggle("valid", valid);
+
+    if (error) {
+        error.classList.toggle("show", !valid);
+    }
+
+    return valid;
+}
+
+function validateForm() {
+    return fields.every(field => validateField(field));
+}
+
+// Update validation while the user types
+fields.forEach(field => {
+    field.addEventListener("input", () => {
+        validateField(field);
+
+        if (field.name === "password") {
+            validateField(form.elements.confirm_password);
+        }
+
+        const allValid = validateForm();
+
+        registerBtn.classList.toggle("ready", allValid);
+
+        if (allValid) {
+            formMessage.textContent = "";
+            registerBtn.classList.remove("moving");
+        }
+    });
+
+    field.addEventListener("blur", () => {
+        if (field.value.trim() !== "") {
+            validateField(field);
+        }
+    });
+});
+
+// Register button action
+registerBtn.addEventListener("click", () => {
+
+    const allValid = validateForm();
+
+    if (!allValid) {
+
+        const firstInvalid = fields.find(
+            field => !validateField(field)
+        );
+
+        formMessage.textContent =
+            "⚠ Please complete all fields correctly!";
+
+        // Move button sideways
+        moveCount++;
+
+        registerBtn.classList.remove("moving");
+
+        void registerBtn.offsetWidth;
+
+        registerBtn.style.transform =
+            `translateX(${moveCount % 2 === 0 ? "-45px" : "45px"})`;
+
+        // Focus the first invalid field
+        firstInvalid.focus();
+
+        return;
+    }
+
+    formMessage.style.color = "#209c55";
+    formMessage.textContent = "✓ Details look good! Creating account...";
+
+    registerBtn.classList.remove("moving");
+    registerBtn.classList.add("ready");
+    registerBtn.textContent = "Registering...";
+
+    // Submit to your existing Flask signup route
+    form.requestSubmit();
+});
+</script>
 
 {% endblock %}

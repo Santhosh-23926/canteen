@@ -3,107 +3,376 @@
 
 {% block content %}
 
-<div class="container" style="max-width:650px; margin:40px auto;">
+<style>
+.order-success-page {
+    max-width: 700px;
+    margin: 45px auto;
+    padding: 15px;
+    animation: pageEnter 0.8s ease;
+}
 
-    <div class="card shadow text-center p-4">
+@keyframes pageEnter {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
 
-        <h2 class="text-success">
+.success-card {
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+    border-radius: 25px;
+    padding: 35px;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.10);
+    text-align: center;
+}
+
+.success-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 7px;
+    background: linear-gradient(90deg, #16a34a, #86efac, #16a34a);
+    background-size: 200%;
+    animation: gradientMove 3s linear infinite;
+}
+
+@keyframes gradientMove {
+    to { background-position: 200%; }
+}
+
+.success-icon {
+    width: 95px;
+    height: 95px;
+    margin: 5px auto 20px;
+    border-radius: 50%;
+    background: #dcfce7;
+    color: #16a34a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    animation: successPop 0.8s cubic-bezier(.17,.67,.35,1.5);
+    box-shadow: 0 0 0 12px #f0fdf4;
+}
+
+@keyframes successPop {
+    0% { transform: scale(0) rotate(-90deg); }
+    70% { transform: scale(1.15) rotate(10deg); }
+    100% { transform: scale(1) rotate(0); }
+}
+
+.success-title {
+    color: #15803d;
+    font-size: 30px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.success-subtitle {
+    color: #64748b;
+    margin-bottom: 25px;
+}
+
+.food-decoration {
+    position: absolute;
+    font-size: 27px;
+    opacity: 0.65;
+    animation: foodFloat 4s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.food-one { top: 65px; left: 25px; }
+.food-two { top: 100px; right: 25px; animation-delay: 1s; }
+.food-three { bottom: 120px; left: 20px; animation-delay: 2s; }
+.food-four { bottom: 80px; right: 20px; animation-delay: 1.5s; }
+
+@keyframes foodFloat {
+    0%, 100% { transform: translateY(0) rotate(-8deg); }
+    50% { transform: translateY(-15px) rotate(10deg); }
+}
+
+.pickup-box {
+    background: linear-gradient(135deg, #14532d, #166534, #15803d);
+    color: white;
+    border-radius: 18px;
+    padding: 23px 15px;
+    margin: 25px 0;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 22px rgba(22,101,52,0.25);
+}
+
+.pickup-box::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -100%;
+    width: 60%;
+    height: 200%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+    transform: rotate(25deg);
+    animation: shine 4s infinite;
+}
+
+@keyframes shine {
+    100% { left: 150%; }
+}
+
+.pickup-label {
+    font-size: 14px;
+    letter-spacing: 2px;
+    opacity: 0.85;
+}
+
+.pickup-code {
+    font-size: clamp(28px, 7vw, 40px);
+    font-weight: 900;
+    letter-spacing: 5px;
+    margin: 12px 0;
+    text-shadow: 0 0 15px rgba(255,255,255,.3);
+    overflow-wrap: anywhere;
+}
+
+.pickup-hint {
+    font-size: 13px;
+    opacity: 0.85;
+}
+
+.order-info {
+    background: #f8fafc;
+    border-radius: 16px;
+    padding: 20px;
+    text-align: left;
+    margin: 25px 0;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 11px 0;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 14px;
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    color: #64748b;
+    font-weight: 600;
+}
+
+.info-value {
+    color: #1e293b;
+    font-weight: 700;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.items-section {
+    text-align: left;
+    margin-top: 25px;
+}
+
+.items-heading {
+    font-weight: 800;
+    color: #1e293b;
+    margin-bottom: 12px;
+}
+
+.ordered-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px 5px;
+    border-bottom: 1px dashed #cbd5e1;
+    font-size: 14px;
+}
+
+.item-name {
+    color: #334155;
+    font-weight: 600;
+}
+
+.item-price {
+    color: #15803d;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.payment-note {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 12px;
+    color: #9a3412;
+    padding: 13px;
+    margin: 25px 0;
+    font-size: 14px;
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.action-buttons a {
+    border-radius: 12px;
+    padding: 12px 22px;
+    font-weight: 700;
+    transition: 0.3s ease;
+}
+
+.action-buttons a:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 7px 15px rgba(0,0,0,.15);
+}
+
+@media (max-width: 500px) {
+    .success-card { padding: 28px 17px; }
+    .success-title { font-size: 25px; }
+    .food-decoration { font-size: 20px; }
+    .info-row { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+</style>
+
+<div class="order-success-page">
+
+    <div class="success-card">
+
+        <span class="food-decoration food-one">🍕</span>
+        <span class="food-decoration food-two">🍔</span>
+        <span class="food-decoration food-three">🍟</span>
+        <span class="food-decoration food-four">🍜</span>
+
+        <div class="success-icon">
+            ✓
+        </div>
+
+        <h2 class="success-title">
             Order Confirmed!
         </h2>
 
-        <p>Your food order has been placed successfully.</p>
-
-        <hr>
-
-        <h5>Your Pickup Code</h5>
-
-        <h1 class="text-success my-3" style="letter-spacing:4px;">
-            {{ order.pickup_code }}
-        </h1>
-
-        <p class="text-muted">
-            Show this code at the canteen counter.
+        <p class="success-subtitle">
+            Great choice! Your delicious food order has been placed successfully.
         </p>
 
-        <hr>
+        <div class="pickup-box">
 
-        <div class="text-start">
+            <div class="pickup-label">
+                YOUR PICKUP CODE
+            </div>
 
-            <p>
-                <strong>Order ID:</strong>
-                {{ order.id }}
-            </p>
+            <div class="pickup-code">
+                {{ order.pickup_code }}
+            </div>
 
-            <p>
-                <strong>Mobile Number:</strong>
-                {{ order.phone_number }}
-            </p>
-
-            <p>
-                <strong>Total Amount:</strong>
-                ₹{{ "%.2f"|format(order.total_amount) }}
-            </p>
-
-            <p>
-                <strong>Payment Method:</strong>
-                Cash at Canteen
-            </p>
-
-            <p>
-                <strong>Payment Status:</strong>
-
-                {% if order.payment %}
-                    <span class="badge bg-warning text-dark">
-                        {{ order.payment.payment_status|upper }}
-                    </span>
-                {% endif %}
-
-            </p>
-
-            <p>
-                <strong>Order Status:</strong>
-                {{ order.order_status|upper }}
-            </p>
+            <div class="pickup-hint">
+                Show this code at the canteen counter
+            </div>
 
         </div>
 
-        <hr>
+        <div class="order-info">
 
-        <h5>Ordered Items</h5>
+            <div class="info-row">
+                <span class="info-label">Order ID</span>
+                <span class="info-value">#{{ order.id }}</span>
+            </div>
 
-        {% for item in order.items %}
+            <div class="info-row">
+                <span class="info-label">Mobile Number</span>
+                <span class="info-value">{{ order.phone_number }}</span>
+            </div>
 
-        <div class="d-flex justify-content-between border-bottom py-2">
+            <div class="info-row">
+                <span class="info-label">Total Amount</span>
+                <span class="info-value">
+                    ₹{{ "%.2f"|format(order.total_amount) }}
+                </span>
+            </div>
 
-            <span>
-                {{ item.name }} × {{ item.quantity }}
-            </span>
+            <div class="info-row">
+                <span class="info-label">Payment Method</span>
+                <span class="info-value">Cash at Canteen</span>
+            </div>
 
-            <span>
-                ₹{{ "%.2f"|format(item.subtotal) }}
-            </span>
+            <div class="info-row">
+                <span class="info-label">Payment Status</span>
+                <span class="info-value">
+                    {% if order.payment %}
+                        <span class="badge bg-warning text-dark">
+                            {{ order.payment.payment_status|upper }}
+                        </span>
+                    {% else %}
+                        <span class="badge bg-secondary">UNKNOWN</span>
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Order Status</span>
+                <span class="info-value">
+                    {{ order.order_status|upper }}
+                </span>
+            </div>
 
         </div>
 
-        {% endfor %}
+        <div class="items-section">
 
-        <p class="text-muted mt-4">
-            Please pay cash when collecting your order.
-        </p>
+            <h5 class="items-heading">
+                🍽️ Ordered Items
+            </h5>
 
-        <a
-            href="{{ url_for('my_orders') }}"
-            class="btn btn-primary mt-2"
-        >
-            My Orders
-        </a>
+            {% for item in order.items %}
 
-        <a
-            href="{{ url_for('menu') }}"
-            class="btn btn-outline-secondary mt-2"
-        >
-            Continue Shopping
-        </a>
+            <div class="ordered-item">
+
+                <span class="item-name">
+                    {{ item.name }} × {{ item.quantity }}
+                </span>
+
+                <span class="item-price">
+                    ₹{{ "%.2f"|format(item.subtotal) }}
+                </span>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="payment-note">
+            💵 Please pay cash when collecting your order at the canteen.
+        </div>
+
+        <div class="action-buttons">
+
+            <a href="{{ url_for('my_orders') }}"
+               class="btn btn-primary">
+                📦 My Orders
+            </a>
+
+            <a href="{{ url_for('menu') }}"
+               class="btn btn-outline-secondary">
+                🍴 Continue Shopping
+            </a>
+
+        </div>
 
     </div>
 

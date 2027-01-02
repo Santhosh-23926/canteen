@@ -4,124 +4,415 @@
 {% block content %}
 
 <style>
-.cart-container {
-    max-width: 1000px;
-    margin: auto;
+.cart-page {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 20px;
+    animation: pageEnter 0.7s ease;
+}
+
+@keyframes pageEnter {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.cart-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.cart-heading h1 {
+    color: #202b38;
+    font-size: 34px;
+    margin-bottom: 8px;
+}
+
+.cart-heading p {
+    color: #777;
+}
+
+.cart-heading span {
+    display: inline-block;
+    animation: basketBounce 2s infinite;
+}
+
+@keyframes basketBounce {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(-8px) rotate(-5deg); }
+}
+
+.cart-card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    overflow: hidden;
 }
 
 .cart-table {
     width: 100%;
     border-collapse: collapse;
-    background: white;
-    margin-top: 20px;
-}
-
-.cart-table th,
-.cart-table td {
-    padding: 14px;
-    border-bottom: 1px solid #ddd;
-    text-align: center;
 }
 
 .cart-table th {
     background: #202b38;
     color: white;
+    padding: 17px 12px;
+    font-size: 14px;
 }
 
-.cart-table input {
-    width: 75px;
-    margin: 0;
+.cart-table th:first-child {
+    border-radius: 10px 0 0 10px;
 }
 
-.total {
+.cart-table th:last-child {
+    border-radius: 0 10px 10px 0;
+}
+
+.cart-table td {
+    padding: 20px 12px;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+    color: #333;
+}
+
+.cart-table tbody tr {
+    transition: 0.3s ease;
+    animation: rowEnter 0.5s ease both;
+}
+
+.cart-table tbody tr:hover {
+    background: #fff8f1;
+    transform: scale(1.005);
+}
+
+@keyframes rowEnter {
+    from { opacity: 0; transform: translateX(-15px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.food-name {
+    font-weight: 700;
+    color: #202b38;
+}
+
+.food-price {
+    color: #e87520;
+    font-weight: 700;
+}
+
+.quantity-form {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.quantity-form input {
+    width: 65px;
+    padding: 9px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    text-align: center;
+    outline: none;
+}
+
+.quantity-form input:focus {
+    border-color: #e87520;
+    box-shadow: 0 0 0 3px #e8752020;
+}
+
+.cart-btn {
+    border: none;
+    padding: 9px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.update-btn {
+    background: #202b38;
+    color: white;
+}
+
+.update-btn:hover {
+    background: #e87520;
+    transform: translateY(-2px);
+}
+
+.remove-btn {
+    background: #ffe5e5;
+    color: #dc3545;
+}
+
+.remove-btn:hover {
+    background: #dc3545;
+    color: white;
+    transform: scale(1.05);
+}
+
+.total-section {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 25px;
+}
+
+.total-box {
+    background: linear-gradient(135deg, #202b38, #34495e);
+    color: white;
+    padding: 20px 28px;
+    border-radius: 14px;
+    min-width: 230px;
     text-align: right;
-    margin: 25px 0;
-    font-size: 22px;
-    font-weight: bold;
+    box-shadow: 0 8px 20px #202b3825;
 }
 
-@media(max-width: 650px) {
-    .cart-table th,
-    .cart-table td {
-        padding: 7px;
-        font-size: 12px;
+.total-box p {
+    margin: 0 0 8px;
+    color: #ddd;
+}
+
+.total-box h2 {
+    color: #ffad55;
+    margin: 0;
+    font-size: 28px;
+}
+
+.confirm-section {
+    text-align: right;
+    margin-top: 22px;
+}
+
+.confirm-btn {
+    background: linear-gradient(135deg, #f07820, #ff9d3d);
+    color: white;
+    border: none;
+    padding: 14px 30px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 18px #f0782040;
+    transition: 0.3s;
+}
+
+.confirm-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 22px #f0782050;
+}
+
+.empty-cart {
+    text-align: center;
+    background: white;
+    border-radius: 18px;
+    padding: 55px 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.07);
+}
+
+.empty-icon {
+    font-size: 75px;
+    display: inline-block;
+    animation: emptyFloat 2s ease-in-out infinite;
+}
+
+@keyframes emptyFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
+
+.empty-cart h2 {
+    color: #202b38;
+    margin: 15px 0 8px;
+}
+
+.empty-cart p {
+    color: #777;
+    margin-bottom: 22px;
+}
+
+.menu-btn {
+    display: inline-block;
+    background: #e87520;
+    color: white;
+    text-decoration: none;
+    padding: 12px 25px;
+    border-radius: 9px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.menu-btn:hover {
+    background: #202b38;
+    transform: translateY(-3px);
+}
+
+@media(max-width: 700px) {
+    .cart-page {
+        padding: 10px;
+        margin: 20px auto;
+    }
+
+    .cart-card {
+        padding: 10px;
+        overflow-x: auto;
+    }
+
+    .cart-table {
+        min-width: 650px;
+    }
+
+    .cart-heading h1 {
+        font-size: 27px;
+    }
+
+    .total-section,
+    .confirm-section {
+        justify-content: center;
+        text-align: center;
+    }
+
+    .total-box {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    .cart-page,
+    .cart-table tbody tr,
+    .empty-icon,
+    .cart-heading span {
+        animation: none;
+    }
+
+    * {
+        transition: none !important;
     }
 }
 </style>
 
-<div class="cart-container">
+<div class="cart-page">
 
-    <h1>Your Shopping Cart</h1>
+    <div class="cart-heading">
+        <h1><span>🛒</span> Your Shopping Cart</h1>
+        <p>Review your favourite food before placing your order.</p>
+    </div>
 
     {% if cart_items %}
 
-    <table class="cart-table">
-        <thead>
-            <tr>
-                <th>Food</th>
-                <th>Price</th>
-                <th>Quantity</th>
-                <th>Subtotal</th>
-                <th>Action</th>
-            </tr>
-        </thead>
+    <div class="cart-card">
 
-        <tbody>
-            {% for item in cart_items %}
+        <table class="cart-table">
 
-            <tr>
-                <td>{{ item.name }}</td>
+            <thead>
+                <tr>
+                    <th>Food Item</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Subtotal</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
 
-                <td>₹{{ "%.2f"|format(item.price) }}</td>
+            <tbody>
 
-                <td>
-                    <form method="POST"
-                          action="{{ url_for('update_cart', item_id=item.item_id) }}">
+                {% for item in cart_items %}
 
-                        <input type="number"
-                               name="quantity"
-                               value="{{ item.quantity }}"
-                               min="1"
-                               required>
+                <tr>
 
-                        <button type="submit">Update</button>
-                    </form>
-                </td>
+                    <td>
+                        <span class="food-name">
+                            🍽️ {{ item.name }}
+                        </span>
+                    </td>
 
-                <td>
-                    ₹{{ "%.2f"|format(item.price * item.quantity) }}
-                </td>
+                    <td class="food-price">
+                        ₹{{ "%.2f"|format(item.price) }}
+                    </td>
 
-                <td>
-                    <form method="POST"
-                          action="{{ url_for('remove_from_cart', item_id=item.item_id) }}">
+                    <td>
+                        <form class="quantity-form"
+                              method="POST"
+                              action="{{ url_for('update_cart', item_id=item.item_id) }}">
 
-                        <button type="submit"
-                                style="background:#dc3545;">
-                            Remove
-                        </button>
-                    </form>
-                </td>
-            </tr>
+                            <input type="number"
+                                   name="quantity"
+                                   value="{{ item.quantity }}"
+                                   min="1"
+                                   required>
 
-            {% endfor %}
-        </tbody>
-    </table>
+                            <button type="submit"
+                                    class="cart-btn update-btn">
+                                Update
+                            </button>
 
-    <div class="total">
-        Total: ₹{{ "%.2f"|format(total) }}
+                        </form>
+                    </td>
+
+                    <td class="food-price">
+                        ₹{{ "%.2f"|format(item.price * item.quantity) }}
+                    </td>
+
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('remove_from_cart', item_id=item.item_id) }}">
+
+                            <button type="submit"
+                                    class="cart-btn remove-btn">
+                                ✕ Remove
+                            </button>
+
+                        </form>
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
     </div>
 
-    <form action="{{ url_for('confirm_order') }}" method="POST">
-    <button type="submit" class="btn">
-        Confirm Order
-    </button>
-</form>
+    <div class="total-section">
+
+        <div class="total-box">
+            <p>Order Total</p>
+            <h2>₹{{ "%.2f"|format(total) }}</h2>
+        </div>
+
+    </div>
+
+    <div class="confirm-section">
+
+        <form action="{{ url_for('confirm_order') }}" method="POST">
+
+            <button type="submit" class="confirm-btn">
+                Confirm Order →
+            </button>
+
+        </form>
+
+    </div>
 
     {% else %}
 
-        <h3>Your cart is empty.</h3>
-        <a href="{{ url_for('menu') }}" class="btn">Explore Menu</a>
+    <div class="empty-cart">
+
+        <div class="empty-icon">🛒</div>
+
+        <h2>Your Cart is Empty!</h2>
+
+        <p>Looks like you haven't added any delicious food yet.</p>
+
+        <a href="{{ url_for('menu') }}" class="menu-btn">
+            🍕 Explore Menu
+        </a>
+
+    </div>
 
     {% endif %}
 

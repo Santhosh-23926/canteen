@@ -4,56 +4,378 @@
 {% block content %}
 
 <style>
+.login-wrapper {
+    min-height: 70vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 15px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Animated background */
+.login-wrapper::before {
+    content: "🍕";
+    position: absolute;
+    top: 10%;
+    left: 12%;
+    font-size: 55px;
+    opacity: 0.15;
+    animation: floatFood 5s infinite ease-in-out;
+}
+
+.login-wrapper::after {
+    content: "🍔";
+    position: absolute;
+    bottom: 10%;
+    right: 12%;
+    font-size: 55px;
+    opacity: 0.15;
+    animation: floatFood 5s infinite ease-in-out reverse;
+}
+
+@keyframes floatFood {
+    50% {
+        transform: translateY(-25px) rotate(15deg);
+    }
+}
+
 .auth-container {
+    width: 100%;
     max-width: 420px;
-    margin: 30px auto;
-    padding: 30px;
+    padding: 32px;
     background: white;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px #0002;
+    border-radius: 18px;
+    box-shadow: 0 10px 35px #0002;
+    position: relative;
+    z-index: 2;
+    animation: cardEnter 0.7s ease;
+}
+
+@keyframes cardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.login-logo {
+    text-align: center;
+    font-size: 55px;
+    animation: chefBounce 2s infinite ease-in-out;
+}
+
+@keyframes chefBounce {
+    50% {
+        transform: translateY(-10px) rotate(5deg);
+    }
 }
 
 .auth-container h2 {
     text-align: center;
-    margin-bottom: 25px;
+    margin: 10px 0;
+    color: #202b38;
+    font-size: 28px;
 }
 
-.auth-container button {
+.login-subtitle {
+    text-align: center;
+    color: #888;
+    margin-bottom: 25px;
+    font-size: 14px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #333;
+}
+
+.form-group input {
     width: 100%;
+    padding: 13px;
+    box-sizing: border-box;
+    border: 1.5px solid #ddd;
+    border-radius: 9px;
+    outline: none;
+    background: #fafafa;
+    transition: 0.3s;
+}
+
+.form-group input:focus {
+    border-color: #e87520;
+    background: white;
+    box-shadow: 0 0 0 4px #e8752020;
+}
+
+.form-group input.invalid {
+    border-color: #dc3545;
+}
+
+.login-error {
+    background: #ffe8e8;
+    color: #c62828;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* Runaway button area */
+.button-area {
+    width: 100%;
+    height: 90px;
+    position: relative;
+    margin-top: 15px;
+}
+
+.login-btn {
+    position: absolute;
+    width: 180px;
+    left: 50%;
+    top: 15px;
+    transform: translateX(-50%);
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f07820, #ff9d3d);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 18px #f0782040;
+    transition: left 0.12s ease, top 0.12s ease,
+                background 0.3s, transform 0.12s ease;
+}
+
+.login-btn.ready {
+    position: relative;
+    width: 100%;
+    left: 0;
+    top: 0;
+    transform: none;
+    background: linear-gradient(135deg, #209c55, #32bd70);
+}
+
+.login-btn.ready:hover {
+    background: #168447;
+}
+
+.login-message {
+    text-align: center;
+    font-size: 13px;
+    color: #dc3545;
+    min-height: 18px;
+}
+
+.signup-text {
+    text-align: center;
+    margin-top: 20px;
+    color: #666;
+    font-size: 14px;
+}
+
+.signup-text a {
+    color: #e87520;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.signup-text a:hover {
+    text-decoration: underline;
+}
+
+@media(max-width: 480px) {
+    .auth-container {
+        padding: 25px 20px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    .login-logo,
+    .login-wrapper::before,
+    .login-wrapper::after,
+    .auth-container {
+        animation: none;
+    }
 }
 </style>
 
-<div class="auth-container">
+<div class="login-wrapper">
 
-    <h2>Login</h2>
+    <div class="auth-container">
 
-    {% if error %}
-        <p style="color:red;">{{ error }}</p>
-    {% endif %}
+        <div class="login-logo">👨‍🍳</div>
 
-    <form method="POST" action="{{ url_for('login') }}">
+        <h2>Welcome Back!</h2>
 
-        <label>Email</label>
-        <input type="email"
-               name="email"
-               placeholder="Enter your email"
-               required>
+        <p class="login-subtitle">
+            Login to your Food Corner account
+        </p>
 
-        <label>Password</label>
-        <input type="password"
-               name="password"
-               placeholder="Enter your password"
-               required>
+        {% if error %}
+            <div class="login-error">{{ error }}</div>
+        {% endif %}
 
-        <button type="submit">Login</button>
+        <form id="loginForm"
+              method="POST"
+              action="{{ url_for('login') }}"
+              novalidate>
 
-    </form>
+            <div class="form-group">
 
-    <p>
-        Don't have an account?
-        <a href="{{ url_for('signup') }}">Create Account</a>
-    </p>
+                <label>Email</label>
+
+                <input type="email"
+                       id="email"
+                       name="email"
+                       placeholder="Enter your email"
+                       required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Password</label>
+
+                <input type="password"
+                       id="password"
+                       name="password"
+                       placeholder="Enter your password"
+                       required>
+
+            </div>
+
+            <p class="login-message" id="loginMessage"
+               aria-live="polite"></p>
+
+            <div class="button-area" id="buttonArea">
+
+                <button type="submit"
+                        class="login-btn"
+                        id="loginBtn">
+
+                    Login →
+
+                </button>
+
+            </div>
+
+        </form>
+
+        <p class="signup-text">
+            Don't have an account?
+            <a href="{{ url_for('signup') }}">Create Account</a>
+        </p>
+
+    </div>
 
 </div>
+
+<script>
+const loginForm = document.getElementById("loginForm");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const loginBtn = document.getElementById("loginBtn");
+const buttonArea = document.getElementById("buttonArea");
+const loginMessage = document.getElementById("loginMessage");
+
+function fieldsComplete() {
+    return emailInput.value.trim() !== "" &&
+           emailInput.checkValidity() &&
+           passwordInput.value.trim() !== "";
+}
+function runAway(event) {
+
+    if (fieldsComplete()) return;
+
+    const area = buttonArea.getBoundingClientRect();
+
+    const maxX = buttonArea.clientWidth - loginBtn.offsetWidth;
+    const maxY = buttonArea.clientHeight - loginBtn.offsetHeight;
+
+    let x = 0;
+    let y = 0;
+
+    for (let i = 0; i < 50; i++) {
+
+        x = Math.random() * Math.max(0, maxX);
+        y = Math.random() * Math.max(0, maxY);
+
+        const centerX = area.left + x + loginBtn.offsetWidth / 2;
+        const centerY = area.top + y + loginBtn.offsetHeight / 2;
+
+        const distance = Math.hypot(
+            event.clientX - centerX,
+            event.clientY - centerY
+        );
+
+        if (distance > 140) break;
+    }
+
+    loginBtn.style.left = x + "px";
+    loginBtn.style.top = y + "px";
+    loginBtn.style.transform = "none";
+
+    loginMessage.textContent =
+        "😜 Fill in your email and password first!";
+}
+loginBtn.addEventListener("mouseenter", runAway);
+
+ 
+loginBtn.addEventListener("click", function(event) {
+
+    if (!fieldsComplete()) {
+        event.preventDefault();
+        runAway(event);
+    }
+});
+
+// Check fields while typing
+function checkFields() {
+
+    if (fieldsComplete()) {
+
+        loginBtn.classList.add("ready");
+
+        loginBtn.style.left = "0";
+        loginBtn.style.top = "0";
+        loginBtn.style.transform = "none";
+
+        loginMessage.style.color = "#209c55";
+        loginMessage.textContent =
+            "✓ All fields completed! You can login now.";
+
+    } else {
+
+        loginBtn.classList.remove("ready");
+
+        loginMessage.style.color = "#dc3545";
+        loginMessage.textContent = "";
+    }
+}
+
+emailInput.addEventListener("input", checkFields);
+passwordInput.addEventListener("input", checkFields);
+loginForm.addEventListener("submit", function(event) {
+
+    if (!fieldsComplete()) {
+        event.preventDefault();
+        loginMessage.textContent =
+            "⚠ Please enter a valid email and password.";
+    }
+});
+</script>
 
 {% endblock %}

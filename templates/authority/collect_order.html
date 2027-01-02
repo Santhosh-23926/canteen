@@ -3,19 +3,238 @@
 
 {% block content %}
 
-<div class="container" style="max-width:600px; margin:50px auto;">
+<style>
+.collect-wrapper {
+    min-height: 75vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 35px 15px;
+    position: relative;
+    overflow: hidden;
+}
 
-    <div class="card shadow p-4">
+/* Background animation */
+.collect-wrapper::before {
+    content: "🍔";
+    position: absolute;
+    top: 10%;
+    left: 10%;
+    font-size: 65px;
+    opacity: 0.12;
+    animation: floatFood 5s infinite ease-in-out;
+}
 
-        <h2 class="text-center mb-4">
-            Collect Customer Order
-        </h2>
+.collect-wrapper::after {
+    content: "🍟";
+    position: absolute;
+    bottom: 10%;
+    right: 10%;
+    font-size: 65px;
+    opacity: 0.12;
+    animation: floatFood 5s infinite ease-in-out reverse;
+}
+
+@keyframes floatFood {
+    0%, 100% {
+        transform: translateY(0) rotate(0);
+    }
+    50% {
+        transform: translateY(-25px) rotate(15deg);
+    }
+}
+
+.collect-card {
+    width: 100%;
+    max-width: 550px;
+    background: white;
+    padding: 35px;
+    border-radius: 20px;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.10);
+    position: relative;
+    z-index: 1;
+    animation: cardEnter 0.7s ease;
+}
+
+@keyframes cardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(35px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.collect-icon {
+    text-align: center;
+    font-size: 55px;
+    animation: iconBounce 2s infinite ease-in-out;
+}
+
+@keyframes iconBounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.collect-card h2 {
+    text-align: center;
+    color: #202b38;
+    font-size: 27px;
+    margin: 12px 0 8px;
+}
+
+.collect-subtitle {
+    text-align: center;
+    color: #888;
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+.form-label {
+    display: block;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.pickup-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 17px 12px;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 22px;
+    letter-spacing: 3px;
+    font-weight: bold;
+    outline: none;
+    background: #fafafa;
+    transition: 0.3s;
+    text-transform: uppercase;
+}
+
+.pickup-input:focus {
+    border-color: #e87520;
+    background: white;
+    box-shadow: 0 0 0 5px #e875201c;
+}
+
+.pickup-input.valid {
+    border-color: #28a745;
+}
+
+.pickup-input.invalid {
+    border-color: #dc3545;
+    animation: shake 0.3s;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+.input-hint {
+    text-align: center;
+    color: #999;
+    font-size: 12px;
+    margin-top: 9px;
+}
+
+.info-box {
+    background: #eaf5ff;
+    border-left: 4px solid #2196f3;
+    color: #285477;
+    padding: 15px;
+    border-radius: 9px;
+    margin: 25px 0;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.flash-message {
+    padding: 12px 15px;
+    border-radius: 9px;
+    margin-bottom: 15px;
+    font-size: 14px;
+    animation: cardEnter 0.4s ease;
+}
+
+.confirm-btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #209c55, #32bd70);
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 18px #209c5535;
+    transition: 0.3s;
+}
+
+.confirm-btn:hover {
+    background: linear-gradient(135deg, #167a40, #209c55);
+    transform: translateY(-4px);
+    box-shadow: 0 10px 22px #209c5540;
+}
+
+.confirm-btn:active {
+    transform: scale(0.98);
+}
+
+@media(max-width: 480px) {
+    .collect-card {
+        padding: 25px 18px;
+    }
+
+    .collect-card h2 {
+        font-size: 23px;
+    }
+
+    .pickup-input {
+        font-size: 18px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    .collect-wrapper::before,
+    .collect-wrapper::after,
+    .collect-icon,
+    .collect-card {
+        animation: none;
+    }
+
+    * {
+        transition: none !important;
+    }
+}
+</style>
+
+<div class="collect-wrapper">
+
+    <div class="collect-card">
+
+        <div class="collect-icon">🧾</div>
+
+        <h2>Collect Customer Order</h2>
+
+        <p class="collect-subtitle">
+            Verify pickup code and complete customer order
+        </p>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
 
             {% for category, message in messages %}
 
-                <div class="alert alert-{{ category }}">
+                <div class="flash-message alert alert-{{ category }}">
                     {{ message }}
                 </div>
 
@@ -23,37 +242,47 @@
 
         {% endwith %}
 
-        <form method="POST" action="{{ url_for('collect_order') }}">
+        <form method="POST"
+              action="{{ url_for('collect_order') }}"
+              id="collectForm">
 
             <div class="mb-3">
 
                 <label class="form-label">
-                    Customer Pickup Code
+                    🔐 Customer Pickup Code
                 </label>
 
                 <input
                     type="text"
                     name="pickup_code"
-                    class="form-control text-center"
-                    placeholder="Example: CAN-582941"
-                    style="font-size:22px; letter-spacing:2px;"
+                    id="pickupCode"
+                    class="pickup-input"
+                    placeholder="CAN-582941"
+                    maxlength="10"
+                    pattern="CAN-[0-9]{6}"
+                    title="Enter a pickup code in the format CAN-123456"
                     required
                     autofocus
+                    autocomplete="off"
                 >
+
+                <p class="input-hint">
+                    Enter the 6-digit code provided by the customer.
+                </p>
 
             </div>
 
-            <div class="alert alert-info">
-
-                Verify the customer's order and collect the cash before confirming.
-
+            <div class="info-box">
+                <strong>ℹ️ Important Instructions</strong><br>
+                Verify the customer's order and collect the cash
+                before confirming the order collection.
             </div>
 
             <button
                 type="submit"
-                class="btn btn-success w-100 py-3"
+                class="confirm-btn"
             >
-                Confirm Cash Received & Collect Order
+                ✓ Confirm Cash Received & Collect Order
             </button>
 
         </form>
@@ -61,5 +290,37 @@
     </div>
 
 </div>
+
+<script>
+const pickupInput = document.getElementById("pickupCode");
+const collectForm = document.getElementById("collectForm");
+
+pickupInput.addEventListener("input", function() {
+
+    this.value = this.value.toUpperCase();
+
+    if (/^CAN-[0-9]{6}$/.test(this.value)) {
+        this.classList.add("valid");
+        this.classList.remove("invalid");
+    } else {
+        this.classList.remove("valid");
+        this.classList.remove("invalid");
+    }
+
+});
+
+collectForm.addEventListener("submit", function(event) {
+
+    if (!/^CAN-[0-9]{6}$/.test(pickupInput.value.trim())) {
+
+        event.preventDefault();
+
+        pickupInput.classList.add("invalid");
+        pickupInput.focus();
+
+    }
+
+});
+</script>
 
 {% endblock %}
